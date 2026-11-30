@@ -218,8 +218,8 @@ require_once __DIR__ . '/includes/header.php';
                     <div class="col-12">
 
                         <button type="button"
-                            class="btn btn-primary"
-                            disabled>
+                            id="applyFilters"
+                            class="btn btn-primary">
 
                             <i class="bi bi-search me-2"></i>
                             Apply Filters
@@ -227,6 +227,7 @@ require_once __DIR__ . '/includes/header.php';
                         </button>
 
                         <button type="button"
+                            id="resetFilters"
                             class="btn btn-outline-secondary"
                             disabled>
 
@@ -234,9 +235,13 @@ require_once __DIR__ . '/includes/header.php';
 
                         </button>
 
-                        <p class="small text-muted mt-2 mb-0">
-                            Filtering functionality will be
-                            connected in the next development step.
+                        <p id="filterMessage"
+                            class="small text-muted mt-2 mb-0"
+                            role="status"
+                            aria-live="polite">
+
+                            Showing 5 complaints.
+
                         </p>
 
                     </div>
