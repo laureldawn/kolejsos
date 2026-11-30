@@ -119,14 +119,12 @@
             //insert initial update history need database
 
             //redirect student 
-            header("Location: my_complaint.php");
+            header("Location: my_complaints.php");
             exit;
         }
     }
-?>
 
-<!--integrate styling and layout-->
-<?php
+    //integrate styling and layout
     $pageTitle = "Submit Complaint";
     $layoutRole = "student";
 
