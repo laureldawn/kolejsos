@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Complaint Details</title>
-    <link href="assets/css/style.css" rel="stylesheet">
 </head>
 <body>
-    <a href="My_Complaints.php">Back to My Complaints</a>
+    <a href="my_complaints.php">Back to My Complaints</a>
     <br>
     <h1>Complaint Details</h1>
     <hr>
