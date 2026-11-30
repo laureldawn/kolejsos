@@ -215,3 +215,95 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+
+// Shared sidebar: independent of the AJAX filter initialization.
+document.addEventListener("DOMContentLoaded", function () {
+    const toggle = document.getElementById("sidebarToggle");
+    const sidebar = document.getElementById("portalSidebar");
+    if (!toggle || !sidebar) return;
+    const body = document.body;
+    const mobile = window.matchMedia("(max-width: 767.98px)");
+    const header = toggle.closest(".main-navbar");
+    const backdrop = document.createElement("div");
+    backdrop.className = "sidebar-backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+    body.appendChild(backdrop);
+    let collapsed = false;
+    try { collapsed = localStorage.getItem("kolejsos-sidebar-collapsed") === "true"; } catch (error) { /* Storage may be unavailable. */ }
+    let open = false;
+    function updateHeight() {
+        if (header) body.style.setProperty("--portal-header-height", header.getBoundingClientRect().height + "px");
+    }
+    function render() {
+        body.classList.toggle("sidebar-collapsed", !mobile.matches && collapsed);
+        body.classList.toggle("sidebar-open", mobile.matches && open);
+        sidebar.inert = mobile.matches && !open;
+        const expanded = mobile.matches ? open : !collapsed;
+        toggle.setAttribute("aria-expanded", String(expanded));
+        toggle.setAttribute("aria-label", expanded ? "Collapse sidebar" : "Expand sidebar");
+        updateHeight();
+    }
+    function closeMobile() { open = false; render(); toggle.focus(); }
+    toggle.addEventListener("click", function () {
+        if (mobile.matches) { open = !open; }
+        else {
+            collapsed = !collapsed;
+            try { localStorage.setItem("kolejsos-sidebar-collapsed", String(collapsed)); } catch (error) { /* Continue without persistence. */ }
+        }
+        render();
+    });
+    backdrop.addEventListener("click", closeMobile);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && mobile.matches && open) closeMobile();
+    });
+    mobile.addEventListener("change", function () { open = false; render(); });
+    window.addEventListener("resize", updateHeight);
+    if (header && typeof ResizeObserver !== "undefined") new ResizeObserver(updateHeight).observe(header);
+    body.classList.add("sidebar-ready");
+    toggle.hidden = false;
+    render();
+});
+
+/* ==============================
+   REUSABLE CONFIRMATION MODAL
+============================== */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modal = document.getElementById("confirmationModal");
+    const title = document.getElementById("confirmationTitle");
+    const message = document.getElementById("confirmationMessage");
+    const confirmButton = document.getElementById("confirmationButton");
+
+    if (!modal || !title || !message || !confirmButton) {
+        return;
+    }
+
+    modal.addEventListener("show.bs.modal", function (event) {
+
+        const trigger = event.relatedTarget;
+
+        title.textContent =
+            trigger?.dataset.confirmTitle || "Confirm action";
+
+        message.textContent =
+            trigger?.dataset.confirmMessage ||
+            "Are you sure you want to continue?";
+
+        confirmButton.textContent =
+            trigger?.dataset.confirmButton || "Confirm";
+
+    });
+
+    // Preview only: dismiss the modal without changing any data.
+    confirmButton.addEventListener("click", function () {
+
+        const modalInstance = bootstrap.Modal.getInstance(modal);
+
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+
+    });
+
+});
