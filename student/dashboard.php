@@ -1,70 +1,107 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-</head>
-<body>
-    <h1>Dashboard</h1>
-    <h4>Welcome!</h4>
-    <hr>
-    <div class="complaint_summary">
-        <div class="dashboard_card">
-            <h3>Total Complaints</h3>
-            <p>1</p>
+<?php
+    $errors = [];
+    
+    //authentication and database connection
+    
+    //retrieve and validate student id
+    //retrieve student details from database
+
+    $complaint_summary = [
+        'total' => 1,
+        'pending' => 1,
+        'in_progress' => 0,
+        'resolved' => 0,
+        'withdrawn' => 0
+    ];
+
+    //retreive recent complaints from database
+    //sort complaints by submission date in descending order
+    //display feedback when no complaints are found
+
+    //integrate styling and layout
+    $pageTitle = "Dashboard";
+    $layoutRole = "student";
+
+    require_once __DIR__ . "/../includes/header.php";
+?>
+
+<div class="dashboard-layout">
+    <?php require_once __DIR__ . "/../includes/student_sidebar.php"; ?>
+
+    <main class="dashboard-content">
+
+        <h1 class="dashboard-title">Dashboard</h1>
+
+        <!--display validation errors-->
+        <?php if (!empty($errors)): ?>
+            <div class="alert alert-danger">
+                <?php foreach ($errors as $error): ?>
+                    <div><?= htmlspecialchars($error) ?></div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
+        <h4>Welcome!</h4>
+        <hr>
+        <div class="complaint_summary">
+            <div class="dashboard_card">
+                <h3>Total Complaints</h3>
+                <p><?= $complaint_summary['total'] ?></p>
+            </div>
+
+            <div class="dashboard_card">
+                <h3>Pending</h3>
+                <p><?= $complaint_summary['pending'] ?></p>
+            </div>
+
+            <div class="dashboard_card">
+                <h3>In Progress</h3>
+                <p><?= $complaint_summary['in_progress'] ?></p>
+            </div>
+
+            <div class="dashboard_card">
+                <h3>Resolved</h3>
+                <p><?= $complaint_summary['resolved'] ?></p>
+            </div>
+
+            <div class="dashboard_card">
+                <h3>Withdrawn</h3>
+                <p><?= $complaint_summary['withdrawn'] ?></p>
+            </div>
         </div>
 
-        <div class="dashboard_card">
-            <h3>Pending</h3>
-            <p>1</p>
-        </div>
+        <a href="create_complaint.php">+ Submit New Complaint</a>
+        <a href="my_complaints.php">View My Complaints</a>
 
-        <div class="dashboard_card">
-            <h3>In Progress</h3>
-            <p>0</p>
-        </div>
+        <hr>
 
-        <div class="dashboard_card">
-            <h3>Resolved</h3>
-            <p>0</p>
-        </div>
+        <h2>Recent Complaints</h2>
+        <table border="1">
+            <thead>
+                <tr align="center">
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-        <div class="dashboard_card">
-            <h3>Withdrawn</h3>
-            <p>0</p>
-        </div>
-    </div>
+            <tbody>
+                <tr align="center">
+                    <td>Ceiling fan not working</td>
+                    <td>Pending</td>
+                    <td>
+                        <a href="complaint_details.php?id=1">View</a>
+                        <a href="edit_complaint.php?id=1">Edit</a>
+                    </td>
+                </tr>
+            </tbody>
 
-    <a href="Complaint_Submission_Form.php">+ Submit New Complaint</a>
-    <a href="My_Complaints.php">View My Complaints</a>
+        </table>
 
-    <hr>
+        <a href="my_complaints.php">View all complaints</a>
 
-    <h2>Recent Complaints</h2>
-    <table border="1">
-        <thead>
-            <tr align="center">
-                <th>Title</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+    </main>
+</div>
 
-        <tbody>
-            <tr align="center">
-                <td>Ceiling fan not working</td>
-                <td>Pending</td>
-                <td>
-                    <a href="Complaint_Details.php?id=1">View</a>
-                    <a href="Edit_Complaint.php?id=1">Edit</a>
-                </td>
-            </tr>
-        </tbody>
-
-    </table>
-
-    <a href="My_Complaints.php">View all complaints</a>
-
-</body>
-</html>
+<!--footer-->
+<?php require_once __DIR__ . "/../includes/footer.php"; ?>
