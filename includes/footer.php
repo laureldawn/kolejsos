@@ -1,48 +1,55 @@
-
 <?php
-// Shared page footer.
-// Receives the base URL and loads common JavaScript.
-// No database operations are performed.
-
-$baseUrl = $baseUrl ?? '/kolejsos';
+// Shared footer: receives base URL and presentation role.
+// Renders navigation and loads JavaScript; no database operations.
+$baseUrl = rtrim($baseUrl ?? '/kolejsos', '/');
+$layoutRole = $layoutRole ?? 'guest';
 ?>
-
-<footer class="main-footer text-center">
-
+<footer class="main-footer kolej-footer">
     <div class="container">
-
-        <h5 class="fw-bold">
-            <i class="bi bi-tools me-2"></i>
-            KolejSOS
-        </h5>
-
-        <p class="mb-2">
-            Residential College Maintenance Reporting
-            and Tracking System
-        </p>
-
-        <p class="mb-2">
-            Universiti Malaysia Sarawak (UNIMAS)
-        </p>
-
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <h2 class="footer-brand"><i class="bi bi-tools me-2" aria-hidden="true"></i>KolejSOS</h2>
+                <p>Better college living. Made simple.</p>
+                <p class="footer-description">Residential College Maintenance Reporting and Tracking System.</p>
+            </div>
+            <?php if ($layoutRole === 'guest'): ?>
+                <div class="col-6 col-lg-3">
+                    <h3>Explore</h3>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/index.php">Home</a>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/index.php#how-it-works">How it works</a>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/index.php#categories">Categories</a>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h3>Account</h3>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/login.php">Log in</a>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/register.php">Register</a>
+                </div>
+            <?php elseif ($layoutRole === 'student'): ?>
+                <div class="col-lg-6">
+                    <h3>Student portal</h3>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/student/dashboard.php">Dashboard</a>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/student/create_complaint.php">Submit complaint</a>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/student/my_complaints.php">My complaints</a>
+                </div>
+            <?php elseif ($layoutRole === 'admin'): ?>
+                <div class="col-lg-6">
+                    <h3>Admin portal</h3>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/admin/dashboard.php">Dashboard</a>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/admin/complaints.php">Manage complaints</a>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/admin/categories.php">Manage categories</a>
+                </div>
+            <?php endif; ?>
+        </div>
         <hr>
-
-        <p class="small mb-0">
-            KMK3393 Web Programming |
-            Semester 1, 2026/2027
-        </p>
-
+        <div class="footer-bottom">
+            <p>Universiti Malaysia Sarawak (UNIMAS)</p>
+            <p>KMK3393 Web Programming | Semester 1, 2026/2027</p>
+        </div>
     </div>
-
 </footer>
-
 <!-- Bootstrap JavaScript -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-</script>
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <!-- Shared JavaScript -->
-<script src="<?= htmlspecialchars($baseUrl) ?>/assets/js/app.js">
-</script>
-
+<script src="<?= htmlspecialchars($baseUrl) ?>/assets/js/app.js"></script>
 </body>
 </html>

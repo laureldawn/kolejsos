@@ -1,4 +1,3 @@
-
 <?php
 // Shared page header.
 // Receives the page title, base URL and layout role.
@@ -46,17 +45,30 @@ $homePage = match ($layoutRole) {
 
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark main-navbar sticky-top">
+<nav class="navbar navbar-expand-lg navbar-dark main-navbar sticky-top<?= in_array($layoutRole, ['student', 'admin'], true) ? ' portal-navbar' : '' ?>">
 
-    <div class="container">
+    <div class="<?= in_array($layoutRole, ['student', 'admin'], true) ? 'container-fluid' : 'container' ?>">
 
-        <a class="navbar-brand fw-bold"
+        <div class="d-flex align-items-center gap-2 brand-group">
+        <?php if (in_array($layoutRole, ['student', 'admin'], true)): ?>
+            <button type="button" id="sidebarToggle" class="portal-sidebar-toggle"
+                aria-label="Toggle sidebar" aria-controls="portalSidebar" aria-expanded="true" hidden>
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+        <?php endif; ?>
+        <a class="navbar-brand"
             href="<?= htmlspecialchars($baseUrl . $homePage) ?>">
 
-            <i class="bi bi-tools me-2"></i>
+            <img
+                src="<?= htmlspecialchars($baseUrl) ?>/assets/images/logo.png"
+                alt="KolejSOS logo"
+                class="brand-logo"
+            >
             KolejSOS
         </a>
+        </div>
 
+        <?php if ($layoutRole === 'guest'): ?>
         <button class="navbar-toggler"
             type="button"
             data-bs-toggle="collapse"
@@ -68,8 +80,9 @@ $homePage = match ($layoutRole) {
             <span class="navbar-toggler-icon"></span>
 
         </button>
+        <?php endif; ?>
 
-        <div class="collapse navbar-collapse" id="mainNavbar">
+        <div class="<?= $layoutRole === 'guest' ? 'collapse navbar-collapse' : 'ms-auto' ?>" id="mainNavbar">
 
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
 
@@ -85,7 +98,7 @@ $homePage = match ($layoutRole) {
                     <li class="nav-item">
                         <a class="nav-link"
                             href="<?= htmlspecialchars($baseUrl) ?>/index.php#how-it-works">
-                            How It Works
+                            How it works
                         </a>
                     </li>
 
@@ -99,21 +112,21 @@ $homePage = match ($layoutRole) {
                     <li class="nav-item">
                         <a class="nav-link"
                             href="<?= htmlspecialchars($baseUrl) ?>/login.php">
-                            Login
+                            Log in
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="btn btn-light fw-semibold px-4"
+                        <a class="btn btn-secondary nav-register px-4"
                             href="<?= htmlspecialchars($baseUrl) ?>/register.php">
-                            Register
+                            Get started <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i>
                         </a>
                     </li>
 
                 <?php else: ?>
 
                     <li class="nav-item">
-                        <span class="navbar-text text-white">
+                        <span class="navbar-text text-white portal-label">
 
                             <i class="bi bi-person-circle me-2"></i>
 
