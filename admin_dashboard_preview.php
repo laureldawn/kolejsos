@@ -9,7 +9,7 @@ $baseUrl = '/kolejsos';
 
 // Temporary statistics
 $stats = [
-    ['Total Complaints', 24, 'clipboard-list', 'total'],
+    ['Total Complaints', 24, 'clipboard-check', 'total'],
     ['Pending', 8, 'clock', 'pending'],
     ['In Progress', 6, 'tools', 'progress'],
     ['Resolved', 10, 'check-circle', 'resolved']
@@ -45,8 +45,11 @@ require_once __DIR__ . '/includes/header.php';
     <main class="dashboard-content">
 
         <!-- Preview notice -->
-        <div class="alert alert-info">
-            Frontend preview only. All data is fictional.
+        <div class="alert dashboard-preview-notice">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <div><strong>Development preview</strong><br>
+                This dashboard currently displays sample data.
+            </div>
         </div>
 
         <!-- Page heading -->
@@ -65,7 +68,7 @@ require_once __DIR__ . '/includes/header.php';
 
                 <div class="col-sm-6 col-xl-3">
 
-                    <div class="card stat-card h-100">
+                    <div class="card stat-card stat-card-<?= htmlspecialchars($stat[3]) ?> h-100">
 
                         <div class="card-body">
 
@@ -86,7 +89,7 @@ require_once __DIR__ . '/includes/header.php';
 
                                 <div class="stat-icon stat-<?= htmlspecialchars($stat[3]) ?>">
 
-                                    <i class="bi bi-<?= htmlspecialchars($stat[2]) ?>"></i>
+                                    <i class="bi bi-<?= htmlspecialchars($stat[2]) ?>" aria-hidden="true"></i>
 
                                 </div>
 
@@ -116,6 +119,7 @@ require_once __DIR__ . '/includes/header.php';
 
             <div class="card-body">
 
+                <p class="small text-muted mb-3">Find complaints using the search and filter options below.</p>
                 <div class="row g-3">
 
                     <!-- Search -->
@@ -228,9 +232,9 @@ require_once __DIR__ . '/includes/header.php';
 
                         <button type="button"
                             id="resetFilters"
-                            class="btn btn-outline-secondary"
-                            disabled>
+                            class="btn btn-outline-secondary">
 
+                            <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>
                             Reset
 
                         </button>

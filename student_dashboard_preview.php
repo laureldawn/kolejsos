@@ -9,7 +9,7 @@ $baseUrl = '/kolejsos';
 
 // Temporary statistics
 $stats = [
-    ['Total Complaints', 5, 'clipboard-list', 'total'],
+    ['Total Complaints', 5, 'clipboard-check', 'total'],
     ['Pending', 2, 'clock', 'pending'],
     ['In Progress', 1, 'tools', 'progress'],
     ['Resolved', 2, 'check-circle', 'resolved']
@@ -45,8 +45,11 @@ require_once __DIR__ . '/includes/header.php';
     <main class="dashboard-content">
 
         <!-- Preview notice -->
-        <div class="alert alert-info">
-            Frontend preview only. All data is fictional.
+        <div class="alert dashboard-preview-notice">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <div><strong>Development preview</strong><br>
+                This dashboard currently displays sample data.
+            </div>
         </div>
 
         <!-- Page heading -->
@@ -61,13 +64,14 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Welcome banner -->
         <div class="dashboard-banner mb-4">
 
+            <p class="dashboard-banner-kicker">Your college. Your community.</p>
             <h3>Have a maintenance issue?</h3>
 
             <p>
-                Submit a complaint and track its progress.
+                Report a problem in your residential college and track its progress in one place.
             </p>
 
-            <button class="btn btn-light fw-semibold"
+            <button class="btn btn-primary"
                 type="button" disabled>
 
                 <i class="bi bi-plus-circle me-2"></i>
@@ -84,7 +88,7 @@ require_once __DIR__ . '/includes/header.php';
 
                 <div class="col-sm-6 col-xl-3">
 
-                    <div class="card stat-card h-100">
+                    <div class="card stat-card stat-card-<?= htmlspecialchars($stat[3]) ?> h-100">
 
                         <div class="card-body">
 
@@ -105,7 +109,7 @@ require_once __DIR__ . '/includes/header.php';
 
                                 <div class="stat-icon stat-<?= htmlspecialchars($stat[3]) ?>">
 
-                                    <i class="bi bi-<?= htmlspecialchars($stat[2]) ?>"></i>
+                                    <i class="bi bi-<?= htmlspecialchars($stat[2]) ?>" aria-hidden="true"></i>
 
                                 </div>
 
