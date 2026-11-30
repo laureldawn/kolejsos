@@ -1,5 +1,3 @@
-
-
 <?php
 // Public KolejSOS homepage.
 // Loads shared layout components.
