@@ -1,0 +1,478 @@
+
+/* =================================
+   KolejSOS Global Stylesheet
+   ================================= */
+
+/* Website colour variables */
+:root {
+    --primary-color: #1e3a8a;
+    --secondary-color: #2563eb;
+    --background-color: #f8fafc;
+    --text-color: #1e293b;
+    --muted-color: #64748b;
+    --white-color: #ffffff;
+}
+
+/* General page styling */
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    min-height: 100vh;
+}
+
+/* Primary text */
+.text-primary {
+    color: var(--primary-color) !important;
+}
+
+/* Primary buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    border-radius: 8px;
+    padding: 10px 20px;
+}
+
+.btn-primary:hover {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+/* Card styling */
+.card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Complaint status badges */
+.status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.status-in-progress {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.status-resolved {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-withdrawn {
+    background-color: #e2e8f0;
+    color: #475569;
+}
+
+/* =================================
+   KolejSOS Homepage Styles
+   ================================= */
+
+/* Smooth navigation between sections */
+html {
+    scroll-behavior: smooth;
+}
+
+section[id] {
+    scroll-margin-top: 85px;
+}
+
+/* ================= NAVIGATION BAR ================= */
+
+.main-navbar {
+    background-color: var(--primary-color);
+    padding: 15px 0;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+}
+
+.main-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.main-navbar .nav-link:hover,
+.main-navbar .nav-link.active {
+    color: #ffffff;
+}
+
+/* ================= HERO SECTION ================= */
+
+.hero-section {
+    background: linear-gradient(
+        135deg,
+        #eff6ff,
+        #dbeafe
+    );
+
+    padding: 90px 0;
+}
+
+.hero-label {
+    display: inline-block;
+    background-color: #dbeafe;
+    color: var(--primary-color);
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--primary-color);
+}
+
+.hero-description {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: #475569;
+    max-width: 600px;
+}
+
+.hero-illustration {
+    width: 280px;
+    height: 280px;
+    max-width: 100%;
+    margin: auto;
+    background-color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 15px 40px rgba(30, 58, 138, 0.12);
+}
+
+.hero-illustration i {
+    font-size: 130px;
+    color: var(--primary-color);
+}
+
+/* Outline button */
+.btn-outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    border-radius: 8px;
+    padding: 10px 20px;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+}
+
+/* ================= GENERAL SECTIONS ================= */
+
+.section-padding {
+    padding: 75px 0;
+}
+
+.section-title {
+    color: var(--primary-color);
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+/* ================= HOW IT WORKS ================= */
+
+.feature-card {
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.feature-icon {
+    width: 75px;
+    height: 75px;
+    margin: auto;
+    background-color: #eff6ff;
+    color: var(--secondary-color);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+}
+
+.feature-card h4 {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.feature-card p {
+    line-height: 1.7;
+}
+
+/* ================= CATEGORIES ================= */
+
+.category-section {
+    background-color: #f1f5f9;
+}
+
+.category-card {
+    transition: transform 0.2s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+}
+
+.category-icon {
+    color: var(--secondary-color);
+    font-size: 38px;
+}
+
+.category-card h5 {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* ================= CALL TO ACTION ================= */
+
+.cta-section {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    padding: 65px 0;
+}
+
+.cta-section p {
+    color: #dbeafe;
+    font-size: 1.05rem;
+}
+
+/* ================= FOOTER ================= */
+
+.main-footer {
+    background-color: #172554;
+    color: #ffffff;
+    padding: 35px 0;
+}
+
+.main-footer p {
+    color: #cbd5e1;
+}
+
+.main-footer hr {
+    border-color: #94a3b8;
+    margin: 25px 0;
+}
+
+/* ================= MOBILE RESPONSIVENESS ================= */
+
+@media (max-width: 991.98px) {
+
+    .hero-section {
+        padding: 60px 0;
+        text-align: center;
+    }
+
+    .hero-description {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-section .d-flex {
+        justify-content: center;
+    }
+
+    .hero-illustration {
+        width: 220px;
+        height: 220px;
+    }
+
+    .hero-illustration i {
+        font-size: 100px;
+    }
+
+    .navbar-collapse {
+        padding-top: 15px;
+    }
+
+    .navbar-collapse .btn {
+        margin-top: 10px;
+    }
+}
+
+@media (max-width: 575.98px) {
+
+    .hero-section {
+        padding: 45px 0;
+    }
+
+    .hero-description {
+        font-size: 1rem;
+    }
+
+    .section-padding {
+        padding: 45px 0;
+    }
+
+    .hero-illustration {
+        width: 180px;
+        height: 180px;
+    }
+
+    .hero-illustration i {
+        font-size: 80px;
+    }
+}
+
+/* Respect reduced-motion accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    .feature-card,
+    .category-card {
+        transition: none;
+    }
+
+    .feature-card:hover,
+    .category-card:hover {
+        transform: none;
+    }
+}
+
+/* =================================
+   KolejSOS Shared Dashboard Layout
+   ================================= */
+
+.dashboard-layout {
+    display: flex;
+    min-height: calc(100vh - 75px);
+}
+
+/* ================= SIDEBAR ================= */
+
+.dashboard-sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background-color: #ffffff;
+    border-right: 1px solid #e2e8f0;
+}
+
+.sidebar-heading {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 22px;
+}
+
+.sidebar-menu-label {
+    padding: 25px 20px 10px;
+    color: var(--muted-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 14px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    color: #475569;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.sidebar-link i {
+    font-size: 1.15rem;
+}
+
+.sidebar-link:hover {
+    background-color: #f1f5f9;
+    color: var(--primary-color);
+}
+
+.sidebar-link.active {
+    background-color: #dbeafe;
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* ================= MAIN CONTENT ================= */
+
+.dashboard-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    background-color: var(--background-color);
+}
+
+.dashboard-title {
+    color: var(--primary-color);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.dashboard-subtitle {
+    color: var(--muted-color);
+    margin-bottom: 25px;
+}
+
+/* ================= RESPONSIVE LAYOUT ================= */
+
+@media (max-width: 767.98px) {
+
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    .dashboard-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .sidebar-heading {
+        padding: 15px 20px;
+    }
+
+    .sidebar-menu-label {
+        padding-top: 15px;
+    }
+
+    .dashboard-content {
+        padding: 20px 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sidebar-link {
+        transition: none;
+    }
+}

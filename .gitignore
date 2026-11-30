@@ -1,0 +1,31 @@
+# Database configuration
+/config/*.php
+!/config/*.example.php
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Uploaded images
+/uploads/*
+!/uploads/.gitkeep
+
+# Temporary preview page
+/layout_preview.php
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Database backups
+*.sql.bak
+/database/backups/
+
+# Editor settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
