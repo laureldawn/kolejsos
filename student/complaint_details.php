@@ -1,66 +1,107 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Complaint Details</title>
-</head>
-<body>
-    <a href="my_complaints.php">Back to My Complaints</a>
-    <br>
-    <h1>Complaint Details</h1>
-    <hr>
+<?php
+    $errors = [];
 
-    <h2>Ceiling fan not working</h2>
-    <p><strong>Complaint ID:</strong> 1</p>
-    <p><strong>Category:</strong> Electrical</p>
-    <p><strong>Priority:</strong> High</p>
-    <p><strong>Status:</strong> Pending</p>
-    <p><strong>Date Submitted:</strong> 28/11/2026</p>
-    <p><strong>Last Updated:</strong> 28/11/2026</p>    
+    //authentication and database connection
 
-    <hr>
+    //retrieve complaint id and details
+    $complaint_id = $_GET['id'] ?? '';
 
-    <h2>Location Information</h2>
-    <p><strong>Residential College:</strong> Kolej Allamanda</p>
-    <p><strong>Location Type:</strong> Room</p>
-    <p><strong>Location Details:</strong> K4/B/1/1A</p>
+    //validate complaint id
+    if ($complaint_id === '') {
+        $errors[] = "Complaint ID is required.";
+    } elseif (filter_var($complaint_id, FILTER_VALIDATE_INT) === false || (int)$complaint_id <= 0) {
+        $errors[] = "Invalid complaint ID.";
+    } else {
+        $complaint_id = (int)$complaint_id;
+    }
 
-    <hr>
+    //retrieve complaint details from database
+    //verify complaint ownership (ensure the logged-in student has access to view the complaint)
+    //display feedback when complaint is not found 
+    //retrieve supporting images
+    //retrieve update history
+    //check if complaint status is pending to allow edit or withdraw options
 
-    <h2>Issue Description</h2>
-    <p>The ceiling fan in my room is not working even after turning on and off the switch. But the lights are working.</p>
+    //integrate styling and layout
+    $pageTitle = "Complaint Details";
+    $layoutRole = "student";
 
-    <hr>
+    require_once __DIR__ . "/../includes/header.php";
+?>
 
-    <h2>Supporting Evidence</h2>
-    <img src="sample_fanrosak.jpeg" alt="Ceiling fan not working" width="200">
+<div class="dashboard-layout">
+    <?php require_once __DIR__ . "/../includes/student_sidebar.php"; ?>
 
-    <hr>
-    <h2>Update History</h2>
-    <table border="1">
-        <thead>
-            <tr align="center">
-                <th>Date</th>
-                <th>Status</th>
-                <th>Priority</th>
-                <th>Remarks</th>
-            </tr>
-        </thead>
+    <main class="dashboard-content">
+        <h1 class = "dashboard-title">Complaint Details</h1>
 
-        <tbody>
-            <tr align="center">
-                <td>28/11/2026</td>
-                <td>Pending</td>
-                <td>High</td>
-                <td>Complaint Submitted</td>
-            </tr>
-        </tbody>
+        <a href="my_complaints.php">Back to My Complaints</a>
 
-    </table>
+        <!--display validation errors-->
+        <?php if (!empty($errors)): ?>
+                <div class="alert alert-danger">
+                    <?php foreach ($errors as $error): ?>
+                        <div><?= htmlspecialchars($error) ?></div>
+                    <?php endforeach; ?>
+                </div>
+        <?php else: ?>
+            <br>
+            <hr>
 
-    <a href="Edit_Complaint.php?id=1">Edit</a>
-    <button type="button">Withdraw</button>
+            <h2>Ceiling fan not working</h2>
+            <p><strong>Complaint ID:</strong> 1</p>
+            <p><strong>Category:</strong> Electrical</p>
+            <p><strong>Priority:</strong> High</p>
+            <p><strong>Status:</strong> Pending</p>
+            <p><strong>Date Submitted:</strong> 28/11/2026</p>
+            <p><strong>Last Updated:</strong> 28/11/2026</p>    
 
-</body>
-</html>
+            <hr>
+
+            <h2>Location Information</h2>
+            <p><strong>Residential College:</strong> Kolej Allamanda</p>
+            <p><strong>Location Type:</strong> Room</p>
+            <p><strong>Location Details:</strong> K4/B/1/1A</p>
+
+            <hr>
+
+            <h2>Issue Description</h2>
+            <p>The ceiling fan in my room is not working even after turning on and off the switch. But the lights are working.</p>
+
+            <hr>
+
+            <h2>Supporting Evidence</h2>
+            <img src="sample_fanrosak.jpeg" alt="Ceiling fan not working" width="200">
+
+            <hr>
+            <h2>Update History</h2>
+            <table border="1">
+                <thead>
+                    <tr align="center">
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr align="center">
+                        <td>28/11/2026</td>
+                        <td>Pending</td>
+                        <td>High</td>
+                        <td>Complaint Submitted</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+            <a href="edit_complaint.php?id=1">Edit</a>
+            <button type="button">Withdraw</button>
+
+        <?php endif; ?>
+    </main>
+</div>
+
+<!--footer-->
+<?php require_once __DIR__ . "/../includes/footer.php"; ?>
