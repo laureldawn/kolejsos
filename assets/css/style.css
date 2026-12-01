@@ -1023,3 +1023,289 @@ textarea.form-control { min-height: 120px; resize: vertical; }
     background-color: #5C345F;
     color: #ffffff;
 }
+
+/* ==============================
+   REUSABLE SYSTEM ALERTS
+============================== */
+
+.system-alert {
+    padding: 18px 48px 18px 20px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.system-alert .alert-heading {
+    font-family: 'Fjalla One', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 400;
+}
+
+.system-alert .alert-icon {
+    font-size: 1.4rem;
+    line-height: 1.5;
+}
+
+.system-alert-success {
+    background-color: #ACCFA3;
+    border-color: #91B987;
+    color: #25462B;
+}
+
+.system-alert-error {
+    background-color: #F5D4D4;
+    border-color: #E5AAAA;
+    color: #842929;
+}
+
+.system-alert-warning {
+    background-color: #F0E9B6;
+    border-color: #DCD398;
+    color: #594D21;
+}
+
+.system-alert-info {
+    background-color: #84C5B1;
+    border-color: #6DAF9B;
+    color: #193F35;
+}
+
+.system-alert .btn-close {
+    padding: 20px;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+.system-alert .btn-close:hover {
+    opacity: 1;
+}
+
+/* ==============================
+   REUSABLE EMPTY STATES
+============================== */
+
+.empty-state {
+    text-align: center;
+    padding: 48px 24px;
+}
+
+.empty-state-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    background-color: #F0E9B6;
+    color: #744577;
+    border-radius: 12px;
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+
+.empty-state-title {
+    font-family: 'Fjalla One', sans-serif;
+    color: #744577;
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+}
+
+.empty-state-message {
+    font-family: 'Libre Baskerville', serif;
+    color: #646064;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+.empty-state-actions {
+    text-align: center;
+    padding: 0 24px 32px;
+}
+
+@media (max-width: 575.98px) {
+    .empty-state {
+        padding: 32px 16px;
+    }
+
+    .empty-state-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 1.6rem;
+    }
+}
+
+/* ==============================
+   REUSABLE LOADING STATES
+============================== */
+
+.loading-state {
+    text-align: center;
+    padding: 48px 24px;
+}
+
+.loading-spinner {
+    width: 48px;
+    height: 48px;
+    color: #744577;
+    border-width: 4px;
+    margin-bottom: 20px;
+}
+
+.loading-state-title {
+    font-family: 'Fjalla One', sans-serif;
+    color: #744577;
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+}
+
+.loading-state-message {
+    font-family: 'Libre Baskerville', serif;
+    color: #646064;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    margin-bottom: 0;
+}
+
+.btn-loading {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: wait;
+}
+
+.btn-loading .spinner-border {
+    width: 18px;
+    height: 18px;
+    border-width: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .loading-state {
+        padding: 32px 16px;
+    }
+
+    .loading-spinner {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* ========================================
+   HOMEPAGE CAMPUS PHOTOGRAPH
+======================================== */
+
+.campus-photo-section {
+    padding: 40px 0 0;
+}
+
+.campus-photo {
+    display: block;
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 20px;
+}
+
+/* Tablet */
+@media (max-width: 991.98px) {
+    .campus-photo {
+        height: 300px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 575.98px) {
+    .campus-photo-section {
+        padding: 24px 0 0;
+    }
+
+    .campus-photo {
+        height: 220px;
+        border-radius: 12px;
+    }
+}
+
+.campus-photo-section + section {
+    padding-top: 40px !important;
+}
+
+/* Footer logo */
+.footer-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    vertical-align: middle;
+    margin-right: 10px;
+}
+
+/* ========================================
+   MAINTENANCE CATEGORY CARD LAYOUT
+======================================== */
+
+.category-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+.category-content .category-icon {
+    font-size: 32px;
+    color: #744577;
+    flex-shrink: 0;
+    width: 36px;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.category-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.category-text h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+.category-text p {
+    margin-bottom: 0;
+}
+
+/* Mobile adjustments */
+@media (max-width: 575.98px) {
+    .category-content {
+        gap: 14px;
+    }
+
+    .category-content .category-icon {
+        font-size: 28px;
+        width: 32px;
+    }
+}
+
+.category-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+
+    background-color: #ffffff;
+    border: 1px solid #ded8df;
+    border-radius: 8px;
+    padding: 24px;
+
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+    height: 100%;
+}
+
+@media (max-width: 575.98px) {
+    .category-content {
+        padding: 20px;
+        gap: 14px;
+    }
+}

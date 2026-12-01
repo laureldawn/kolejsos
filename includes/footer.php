@@ -8,7 +8,11 @@ $layoutRole = $layoutRole ?? 'guest';
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-6">
-                <h2 class="footer-brand"><i class="bi bi-tools me-2" aria-hidden="true"></i>KolejSOS</h2>
+                <h2 class="footer-brand"><img
+                    src="<?= htmlspecialchars($baseUrl) ?>/assets/images/logo.png"
+                    alt=""
+                    class="footer-logo"
+                >KolejSOS</h2>
                 <p>Better college living. Made simple.</p>
                 <p class="footer-description">Residential College Maintenance Reporting and Tracking System.</p>
             </div>

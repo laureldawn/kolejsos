@@ -50,6 +50,16 @@ require_once __DIR__ . '/includes/header.php';
             </div>
         </div>
     </section>
+    <!-- Residential college campus photograph -->
+    <section class="campus-photo-section">
+        <div class="container">
+            <img
+                src="<?= htmlspecialchars($baseUrl) ?>/assets/images/college-campus.png"
+                alt="Residential college buildings surrounded by greenery"
+                class="campus-photo"
+            >
+        </div>
+    </section>
     <section class="home-section home-about">
         <div class="container">
             <p class="home-kicker">Your college. Your community.</p>
@@ -63,33 +73,42 @@ require_once __DIR__ . '/includes/header.php';
             <h2>What can you report?</h2>
             <p>Examples of common residential college maintenance issues.</p>
             <div class="row g-3 mt-3">
-                <div class="col-sm-6 col-lg-3">
-                    <article class="home-category">
-                        <i class="bi bi-lightning-charge" aria-hidden="true"></i>
+                <div class="category-content">
+                    <i class="bi bi-lightning-charge category-icon"
+                    aria-hidden="true"></i>
+
+                    <div class="category-text">
                         <h3>Electrical</h3>
                         <p>Faulty lights, fans and power sockets.</p>
-                    </article>
+                    </div>
                 </div>
-                <div class="col-sm-6 col-lg-3">
-                    <article class="home-category">
-                        <i class="bi bi-droplet" aria-hidden="true"></i>
+                <div class="category-content">
+                    <i class="bi bi-droplet category-icon"
+                    aria-hidden="true"></i>
+
+                    <div class="category-text">
                         <h3>Plumbing</h3>
                         <p>Water leaks, blocked drains and broken taps.</p>
-                    </article>
+                    </div>
                 </div>
-                <div class="col-sm-6 col-lg-3">
-                    <article class="home-category">
-                        <i class="bi bi-door-open" aria-hidden="true"></i>
+                <div class="category-content">
+                    <i class="bi bi-door-open category-icon"
+                    aria-hidden="true"></i>
+
+                    <div class="category-text">
                         <h3>Furniture</h3>
                         <p>Damaged beds, desks, chairs and cupboards.</p>
-                    </article>
+                    </div>
                 </div>
-                <div class="col-sm-6 col-lg-3">
-                    <article class="home-category">
-                        <i class="bi bi-building" aria-hidden="true"></i>
+                <div class="category-content">
+                    <i class="bi bi-building category-icon"
+                    aria-hidden="true"></i>
+
+                    <div class="category-text">
                         <h3>Facilities</h3>
                         <p>Issues involving rooms and common areas.</p>
-                    </article>
+                    </div>
+                </div>
                 </div>
             </div>
         </div>

@@ -6,7 +6,7 @@
 <div class="modal fade"
      id="confirmationModal"
      tabindex="-1"
-     aria-labelledby="confirmationTitle"
+     aria-describedby="confirmationMessage"
      aria-hidden="true">
 
     <div class="modal-dialog modal-dialog-centered">

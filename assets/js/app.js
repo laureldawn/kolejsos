@@ -38,64 +38,80 @@ document.addEventListener("DOMContentLoaded", function () {
     console.log("All filter elements found.");
 
     // Fetch matching complaints from PHP.
-    async function loadComplaints() {
+   async function loadComplaints() {
 
-        const params = new URLSearchParams({
-            search: search.value.trim(),
-            status: status.value,
-            category: category.value,
-            college: college.value,
-            priority: priority.value
-        });
+    const params = new URLSearchParams({
+        search: search.value.trim(),
+        status: status.value,
+        category: category.value,
+        college: college.value,
+        priority: priority.value
+    });
 
-        const url =
-            "handlers/filter_complaints_preview.php?" +
-            params.toString();
+    const url =
+        "handlers/filter_complaints_preview.php?" +
+        params.toString();
 
-        message.textContent = "Loading complaints...";
-        message.className = "small text-muted mt-2 mb-0";
+    // NEW: Store original button content.
+    const originalButtonContent = applyButton.innerHTML;
 
-        applyButton.disabled = true;
-        resetButton.disabled = true;
+    message.textContent = "Loading complaints...";
+    message.className = "small text-muted mt-2 mb-0";
 
-        try {
+    applyButton.disabled = true;
+    resetButton.disabled = true;
 
-            const response = await fetch(url);
+    // NEW: Display loading spinner.
+    applyButton.classList.add("btn-loading");
 
-            if (!response.ok) {
-                throw new Error("Request failed.");
-            }
+    applyButton.innerHTML = `
+        <span class="spinner-border"
+              aria-hidden="true"></span>
+        Applying filters...
+    `;
 
-            const data = await response.json();
+    try {
 
-            if (!data.success ||
-                !Array.isArray(data.complaints)) {
-                throw new Error("Invalid response.");
-            }
+        const response = await fetch(url);
 
-            renderComplaints(data.complaints);
-
-            message.textContent =
-                "Showing " + data.complaints.length +
-                " complaint(s).";
-
-        } catch (error) {
-
-            console.error("AJAX error:", error);
-
-            message.textContent =
-                "Unable to load complaints. Please try again.";
-
-            message.className =
-                "small text-danger mt-2 mb-0";
-
-        } finally {
-
-            applyButton.disabled = false;
-            resetButton.disabled = false;
-
+        if (!response.ok) {
+            throw new Error("Request failed.");
         }
+
+        const data = await response.json();
+
+        if (!data.success ||
+            !Array.isArray(data.complaints)) {
+            throw new Error("Invalid response.");
+        }
+
+        renderComplaints(data.complaints);
+
+        message.textContent =
+            "Showing " + data.complaints.length +
+            " complaint(s).";
+
+    } catch (error) {
+
+        console.error("AJAX error:", error);
+
+        message.textContent =
+            "Unable to load complaints. Please try again.";
+
+        message.className =
+            "small text-danger mt-2 mb-0";
+
+    } finally {
+
+        applyButton.disabled = false;
+        resetButton.disabled = false;
+
+        // NEW: Restore original button appearance.
+        applyButton.classList.remove("btn-loading");
+        applyButton.innerHTML = originalButtonContent;
+
     }
+}
 
     // Create a table cell safely.
     function addCell(row, value) {
