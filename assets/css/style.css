@@ -1309,3 +1309,764 @@ textarea.form-control { min-height: 120px; resize: vertical; }
         gap: 14px;
     }
 }
+
+/* ========================================
+   STUDENT DASHBOARD INTEGRATION
+======================================== */
+
+.student-welcome-panel {
+    background-color: #ACCFA3;
+    color: #29262C;
+    padding: 32px;
+    border-radius: 12px;
+}
+
+.student-welcome-panel h2 {
+    margin-bottom: 12px;
+}
+
+.student-welcome-panel p {
+    margin-bottom: 20px;
+}
+
+/* Complaint statistics */
+
+.student-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.student-summary-card {
+    padding: 24px;
+    border-radius: 10px;
+    color: #29262C;
+}
+
+.student-summary-card i {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 16px;
+}
+
+.student-summary-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    color: inherit;
+}
+
+.student-summary-card p {
+    font-family: 'Fjalla One', sans-serif;
+    font-size: 2.5rem;
+    line-height: 1;
+    margin-bottom: 0;
+    color: inherit;
+}
+
+.summary-total {
+    background-color: #744577;
+    color: #ffffff;
+}
+
+.summary-pending {
+    background-color: #F0E9B6;
+}
+
+.summary-progress {
+    background-color: #84C5B1;
+}
+
+.summary-resolved {
+    background-color: #ACCFA3;
+}
+
+.summary-withdrawn {
+    background-color: #E5E1E5;
+}
+
+/* Pending status */
+
+.student-status-pending {
+    display: inline-block;
+    background-color: #F0E9B6;
+    color: #29262C;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+/* Tablet */
+
+@media (max-width: 1199.98px) {
+    .student-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 767.98px) {
+    .student-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .student-summary-card {
+        padding: 18px;
+    }
+
+    .student-welcome-panel {
+        padding: 24px;
+    }
+}
+
+/* Small mobile */
+
+@media (max-width: 359.98px) {
+    .student-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ========================================
+   STUDENT COMPLAINT FORM
+======================================== */
+
+.complaint-form {
+    max-width: 1000px;
+    width: 100%;
+}
+
+.complaint-form-card {
+    background-color: #ffffff;
+    border: 1px solid #ded8df;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+}
+
+.complaint-form-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #744577;
+    font-size: 1.5rem;
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e5e1e5;
+}
+
+.complaint-form-card h2 i {
+    font-size: 24px;
+}
+
+.complaint-form .form-label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+    color: #29262C;
+}
+
+.complaint-form .form-control,
+.complaint-form .form-select {
+    padding: 12px 14px;
+    border: 1px solid #d8d2da;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    width: 100%;
+}
+
+.complaint-form .form-control:focus,
+.complaint-form .form-select:focus {
+    border-color: #744577;
+    box-shadow: 0 0 0 3px rgba(116, 69, 119, 0.12);
+}
+
+.complaint-form textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.complaint-form .form-check-input:checked {
+    background-color: #744577;
+    border-color: #744577;
+}
+
+/* Priority options */
+
+.complaint-priority-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.complaint-priority-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #29262C;
+}
+
+.complaint-priority-option .form-check-input {
+    margin: 0;
+}
+
+.complaint-priority-option.priority-low {
+    background-color: #ACCFA3;
+}
+
+.complaint-priority-option.priority-medium {
+    background-color: #F0E9B6;
+}
+
+.complaint-priority-option.priority-high {
+    background-color: #F4C5C5;
+}
+
+.complaint-form .form-text {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: #646064;
+}
+
+/* Form buttons */
+
+.complaint-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 767.98px) {
+
+    .complaint-form-card {
+        padding: 20px;
+    }
+
+    .complaint-form-card h2 {
+        font-size: 1.3rem;
+    }
+
+    .complaint-priority-option {
+        flex: 1;
+        justify-content: center;
+        padding: 12px;
+    }
+
+    .complaint-form-actions .btn {
+        flex: 1;
+    }
+
+}
+
+/* ========================================
+   MY COMPLAINTS PAGE
+======================================== */
+
+/* Page heading */
+
+.complaints-page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* Filter and record cards */
+
+.complaints-filter-card,
+.complaints-record-card {
+    background-color: #ffffff;
+    border: 1px solid #ded8df;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+}
+
+.complaints-filter-card h2,
+.complaints-record-card h2 {
+    color: #744577;
+    font-size: 1.5rem;
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e5e1e5;
+}
+
+/* Search and filter fields */
+
+.complaints-filter-card .form-label {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+}
+
+.complaints-filter-card .form-control,
+.complaints-filter-card .form-select {
+    padding: 12px 14px;
+    border-color: #d8d2da;
+    font-size: 0.9rem;
+}
+
+.complaints-filter-card .form-control:focus,
+.complaints-filter-card .form-select:focus {
+    border-color: #744577;
+    box-shadow: 0 0 0 3px rgba(116, 69, 119, 0.12);
+}
+
+.complaints-filter-card .input-group-text {
+    background-color: #EEE7EF;
+    color: #744577;
+    border-color: #d8d2da;
+}
+
+/* Filter buttons */
+
+.complaints-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Complaint table */
+
+.complaints-record-table {
+    min-width: 950px;
+    margin-bottom: 0;
+}
+
+.complaints-record-table th {
+    background-color: #EEE7EF;
+    color: #744577;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    padding: 16px;
+}
+
+.complaints-record-table td {
+    font-size: 0.85rem;
+    padding: 16px;
+}
+
+.complaints-table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Status and priority labels */
+
+.complaint-label {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    color: #29262C;
+}
+
+.complaint-label.label-pending,
+.complaint-label.label-medium {
+    background-color: #F0E9B6;
+}
+
+.complaint-label.label-progress {
+    background-color: #84C5B1;
+}
+
+.complaint-label.label-resolved,
+.complaint-label.label-low {
+    background-color: #ACCFA3;
+}
+
+.complaint-label.label-withdrawn {
+    background-color: #E5E1E5;
+}
+
+.complaint-label.label-high {
+    background-color: #F4C5C5;
+    color: #792E35;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 767.98px) {
+
+    .complaints-page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .complaints-page-heading .btn {
+        width: 100%;
+    }
+
+    .complaints-filter-card,
+    .complaints-record-card {
+        padding: 20px;
+    }
+
+    .complaints-filter-actions .btn {
+        flex: 1;
+    }
+
+    .complaints-record-table th,
+    .complaints-record-table td {
+        padding: 12px;
+    }
+
+}
+
+/* ========================================
+   COMPLAINT DETAILS PAGE
+======================================== */
+
+/* Detail cards */
+
+.complaint-detail-card {
+    background-color: #ffffff;
+    border: 1px solid #ded8df;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Complaint overview */
+
+.complaint-detail-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e5e1e5;
+}
+
+.complaint-reference {
+    color: #744577;
+    font-family: 'Fjalla One', sans-serif;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.complaint-detail-heading h2 {
+    color: #29262C;
+    font-size: 2rem;
+    margin-bottom: 0;
+}
+
+.complaint-detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Section headings */
+
+.complaint-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #744577;
+    font-size: 1.5rem;
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e5e1e5;
+}
+
+.complaint-section-heading i {
+    font-size: 24px;
+}
+
+/* Information grid */
+
+.complaint-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.complaint-detail-item span {
+    display: block;
+    color: #646064;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+.complaint-detail-item p {
+    color: #29262C;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Description */
+
+.complaint-description {
+    color: #29262C;
+    font-size: 0.95rem;
+    line-height: 1.9;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Supporting evidence */
+
+.complaint-evidence-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.complaint-evidence-item {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    border: 1px solid #ded8df;
+    border-radius: 10px;
+    overflow: hidden;
+    text-decoration: none;
+    background-color: #F8F7F2;
+    transition: box-shadow 0.2s ease;
+}
+
+.complaint-evidence-item:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.complaint-evidence-item img {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    background-color: #ffffff;
+}
+
+.complaint-evidence-item span {
+    display: block;
+    padding: 12px;
+    text-align: center;
+    color: #744577;
+    font-size: 0.85rem;
+}
+
+/* Update history */
+
+.complaint-history-table {
+    min-width: 550px;
+    margin-bottom: 0;
+}
+
+.complaint-history-table th {
+    background-color: #EEE7EF;
+    color: #744577;
+    padding: 16px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.complaint-history-table td {
+    padding: 16px;
+    font-size: 0.85rem;
+}
+
+/* Action buttons */
+
+.complaint-detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 767.98px) {
+
+    .complaint-detail-card {
+        padding: 20px;
+    }
+
+    .complaint-detail-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .complaint-detail-heading h2 {
+        font-size: 1.6rem;
+    }
+
+    .complaint-section-heading {
+        font-size: 1.3rem;
+    }
+
+    .complaint-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .complaint-detail-actions .btn {
+        flex: 1;
+    }
+
+    .complaint-history-table th,
+    .complaint-history-table td {
+        padding: 12px;
+    }
+
+}
+
+/* ========================================
+   EDIT COMPLAINT PAGE
+======================================== */
+
+/* Complaint overview */
+
+.edit-complaint-overview {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.edit-complaint-overview h2 {
+    color: #29262C;
+    font-size: 1.8rem;
+}
+
+/* Form labels */
+
+.edit-form-card .form-label {
+    display: block;
+    color: #29262C;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* Form fields */
+
+.edit-form-card .form-control,
+.edit-form-card .form-select {
+    background-color: #F8F7F2;
+    border: 1px solid #d8d0da;
+    border-radius: 5px;
+    padding: 12px 16px;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.9rem;
+    color: #29262C;
+}
+
+.edit-form-card .form-control:focus,
+.edit-form-card .form-select:focus {
+    border-color: #744577;
+    box-shadow: 0 0 0 3px rgba(116, 69, 119, 0.12);
+}
+
+.edit-form-card textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+/* Radio option cards */
+
+.edit-radio-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: #F8F7F2;
+    border: 1px solid #d8d0da;
+    border-radius: 6px;
+    padding: 16px;
+    height: 100%;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.edit-radio-option:hover {
+    border-color: #744577;
+}
+
+.edit-radio-option .form-check-input {
+    margin: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.edit-radio-option .form-check-input:checked {
+    background-color: #744577;
+    border-color: #744577;
+}
+
+.edit-radio-option:has(input:checked) {
+    background-color: #EEE7EF;
+    border-color: #744577;
+}
+
+/* Priority selection colours */
+
+.priority-low-option:has(input:checked) {
+    background-color: #ACCEA3;
+    border-color: #83AD79;
+}
+
+.priority-medium-option:has(input:checked) {
+    background-color: #F0E9B6;
+    border-color: #D8CA78;
+}
+
+.priority-high-option:has(input:checked) {
+    background-color: #F4C5C5;
+    border-color: #D99A9A;
+}
+
+/* File upload */
+
+.edit-form-card input[type="file"] {
+    padding: 10px 14px;
+}
+
+.edit-form-card .form-text {
+    font-size: 0.8rem;
+    color: #646064;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 767.98px) {
+
+    .edit-complaint-overview {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .edit-complaint-overview h2 {
+        font-size: 1.5rem;
+    }
+
+    .edit-radio-option {
+        padding: 14px;
+    }
+
+}

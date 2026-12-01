@@ -23,6 +23,7 @@ require_once __DIR__ . '/includes/header.php';
                 data-confirm-message="Are you sure you want to withdraw this complaint? Your complaint history will be retained."
                 data-confirm-button="Withdraw">
 
+            <i class="bi bi-x-circle me-2"></i>
             Withdraw complaint
 
         </button>

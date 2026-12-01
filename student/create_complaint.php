@@ -137,6 +137,16 @@
         <main class="dashboard-content">
 
             <h1 class="dashboard-title">Submit Complaint</h1>
+            <p class="text-muted mb-4">
+                Provide details about the maintenance issue
+                in your residential college.
+            </p>
+
+            <div class="alert alert-warning mb-4">
+                <strong>Development preview</strong><br>
+                Form validation is available. Complaints are
+                not yet saved to the database.
+            </div>
 
             <!--display validation errors and success message-->
             <?php if (!empty($errors)): ?>
@@ -153,82 +163,253 @@
                 </div>
             <?php endif; ?>
 
-            <form method="POST" enctype="multipart/form-data">
+            <form method="POST"
+                enctype="multipart/form-data"
+                class="complaint-form">
 
-            <h2>Complaint Information</h2>
-            <label for="complaint_title">Complaint Title</label>
-            <input type="text" id="complaint_title" name="complaint_title" placeholder="E.g.: Ceiling fan not working" maxlength="100" required>
-            
-            <br><br>
-            
-            <label for="complaint_category">Category</label>
-            <select id="complaint_category" name="complaint_category" required>
-                <option value="">Select complaint category</option>
-                <option value="1">Electrical</option>
-                <option value="2">Plumbing</option>
-                <option value="3">Furniture</option>
-            </select>
+                <!-- Complaint Information -->
+                <section class="complaint-form-card">
 
-            <hr>
+                    <h2>
+                        <i class="bi bi-clipboard-list"></i>
+                        Complaint Information
+                    </h2>
 
-            <h2>Location Information</h2>
-            <label for="kolej">Residential College (Kolej)</label>
-            <select id="kolej" name="kolej" required>
-                <option value="">Select residential college</option>
-                <option value="1">Kolej Allamanda</option>
-                <option value="2">Kolej Bunga Raya</option>
-                <option value="3">Kolej Cempaka</option>
-                <option value="4">Kolej Dahlia</option>
-                <option value="5">Kolej Kasturi</option>
-                <option value="6">Kolej Kenanga</option>
-                <option value="7">Kolej Rafflesia</option>
-                <option value="8">Kolej Sakura</option>
-                <option value="9">Kolej Seroja</option>
-                <option value="10">Kolej Tun Ahmad Zaidi (TAZ)</option>
-            </select>
+                    <div class="mb-4">
+                        <label for="complaint_title" class="form-label">
+                            Complaint Title *
+                        </label>
 
-            <br><br>
+                        <input type="text"
+                            class="form-control"
+                            id="complaint_title"
+                            name="complaint_title"
+                            placeholder="E.g.: Ceiling fan not working"
+                            maxlength="100"
+                            required>
+                    </div>
 
-            <label>Location Type</label><br>
-            <input type="radio" id="location_type1" name="location_type" value="Room" required>
-            <label for="location_type1">Room</label>
+                    <div>
+                        <label for="complaint_category" class="form-label">
+                            Category *
+                        </label>
 
-            <input type="radio" id="location_type2" name="location_type" value="Common Area">
-            <label for="location_type2">Common Area</label>
+                        <select class="form-select"
+                                id="complaint_category"
+                                name="complaint_category"
+                                required>
 
-            <br><br>
+                            <option value="">Select complaint category</option>
+                            <option value="1">Electrical</option>
+                            <option value="2">Plumbing</option>
+                            <option value="3">Furniture</option>
 
-            <label for="location_details">Location Details</label>
-            <input type="text" id="location_details" name="location_details" placeholder="E.g.: K4/B/1/1A" maxlength="255" required>
+                        </select>
+                    </div>
 
-            <hr>
+                </section>
 
-            <h2>Issue Details</h2>
-            <label for="complaint_description">Description</label>
-            <textarea id="complaint_description" name="complaint_description" placeholder="Describe the maintenance issue in detail..." rows="5" cols="40" required></textarea>
+                <!-- Location Information -->
+                <section class="complaint-form-card">
 
-            <br><br>
+                    <h2>
+                        <i class="bi bi-geo-alt"></i>
+                        Location Information
+                    </h2>
 
-            <label>Priority</label><br>
-            <input type="radio" id="priority1" name="priority_id" value="1" required>
-            <label for="priority1">Low</label>
+                    <div class="mb-4">
 
-            <input type="radio" id="priority2" name="priority_id" value="2">
-            <label for="priority2">Medium</label>
+                        <label for="kolej" class="form-label">
+                            Residential College (Kolej) *
+                        </label>
 
-            <input type="radio" id="priority3" name="priority_id" value="3">
-            <label for="priority3">High</label>
+                        <select class="form-select"
+                                id="kolej"
+                                name="kolej"
+                                required>
 
-            <hr>
+                            <option value="">Select residential college</option>
+                            <option value="1">Kolej Allamanda</option>
+                            <option value="2">Kolej Bunga Raya</option>
+                            <option value="3">Kolej Cempaka</option>
+                            <option value="4">Kolej Dahlia</option>
+                            <option value="5">Kolej Kasturi</option>
+                            <option value="6">Kolej Kenanga</option>
+                            <option value="7">Kolej Rafflesia</option>
+                            <option value="8">Kolej Sakura</option>
+                            <option value="9">Kolej Seroja</option>
+                            <option value="10">Kolej Tun Ahmad Zaidi (TAZ)</option>
 
-            <h2>Supporting Evidence</h2>
-            <label for="images">Upload images (optional)</label>
-            <input type="file" id="images" name="images[]" accept="image/jpeg, image/png" multiple>
+                        </select>
 
-            <hr>
+                    </div>
 
-            <a href="dashboard.php">Cancel</a>
-            <input type="submit" value="Submit Complaint">
+                    <fieldset class="mb-4">
+
+                        <legend class="form-label">Location Type *</legend>
+
+                        <div class="d-flex flex-wrap gap-4">
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                    type="radio"
+                                    id="location_type1"
+                                    name="location_type"
+                                    value="Room"
+                                    required>
+
+                                <label class="form-check-label"
+                                    for="location_type1">
+                                    Room
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                    type="radio"
+                                    id="location_type2"
+                                    name="location_type"
+                                    value="Common Area">
+
+                                <label class="form-check-label"
+                                    for="location_type2">
+                                    Common Area
+                                </label>
+                            </div>
+
+                        </div>
+
+                    </fieldset>
+
+                    <div>
+                        <label for="location_details" class="form-label">
+                            Location Details *
+                        </label>
+
+                        <input type="text"
+                            class="form-control"
+                            id="location_details"
+                            name="location_details"
+                            placeholder="E.g.: K4/B/1/1A"
+                            maxlength="255"
+                            required>
+                    </div>
+
+                </section>
+
+                <!-- Issue Details -->
+                <section class="complaint-form-card">
+
+                    <h2>
+                        <i class="bi bi-file-earmark-text"></i>
+                        Issue Details
+                    </h2>
+
+                    <div class="mb-4">
+
+                        <label for="complaint_description"
+                            class="form-label">
+                            Description *
+                        </label>
+
+                        <textarea class="form-control"
+                                id="complaint_description"
+                                name="complaint_description"
+                                placeholder="Describe the maintenance issue in detail..."
+                                rows="5"
+                                required></textarea>
+
+                    </div>
+
+                    <fieldset>
+
+                        <legend class="form-label">Priority *</legend>
+
+                        <div class="complaint-priority-options">
+
+                            <label class="complaint-priority-option priority-low">
+
+                                <input class="form-check-input"
+                                    type="radio"
+                                    id="priority1"
+                                    name="priority_id"
+                                    value="1"
+                                    required>
+
+                                Low
+
+                            </label>
+
+                            <label class="complaint-priority-option priority-medium">
+
+                                <input class="form-check-input"
+                                    type="radio"
+                                    id="priority2"
+                                    name="priority_id"
+                                    value="2">
+
+                                Medium
+
+                            </label>
+
+                            <label class="complaint-priority-option priority-high">
+
+                                <input class="form-check-input"
+                                    type="radio"
+                                    id="priority3"
+                                    name="priority_id"
+                                    value="3">
+
+                                High
+
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
+                </section>
+
+                <!-- Supporting Evidence -->
+                <section class="complaint-form-card">
+
+                    <h2>
+                        <i class="bi bi-image"></i>
+                        Supporting Evidence
+                    </h2>
+
+                    <label for="images" class="form-label">
+                        Upload images (optional)
+                    </label>
+
+                    <input type="file"
+                        class="form-control"
+                        id="images"
+                        name="images[]"
+                        accept="image/jpeg, image/png"
+                        multiple>
+
+                    <div class="form-text">
+                        Accepted formats: JPEG and PNG.
+                        Maximum 5 MB per image.
+                    </div>
+
+                </section>
+
+                <!-- Form Actions -->
+                <div class="complaint-form-actions">
+
+                    <a href="dashboard.php"
+                    class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send me-2"></i>
+                        Submit Complaint
+                    </button>
+
+                </div>
 
             </form>
         </main>
