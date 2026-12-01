@@ -1,10 +1,14 @@
 <?php
+    //authentication 
+    require_once __DIR__ . "/../includes/auth.php";
+    require_role("Student");
+
+    $student = current_user();
+    $student_id = $student['id'];
+
     $errors = [];
-    
-    //authentication and database connection
-    
-    //retrieve and validate student id
-    //retrieve student details from database
+
+    //database connection through auth.php
 
     $complaint_summary = [
         'total' => 1,
@@ -21,6 +25,7 @@
     //integrate styling and layout
     $pageTitle = "Dashboard";
     $layoutRole = "student";
+    $baseUrl = BASE_URL;
 
     require_once __DIR__ . "/../includes/header.php";
 ?>
@@ -36,12 +41,12 @@
         <?php if (!empty($errors)): ?>
             <div class="alert alert-danger">
                 <?php foreach ($errors as $error): ?>
-                    <div><?= htmlspecialchars($error) ?></div>
+                    <div><?= e($error) ?></div>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
 
-        <h4>Welcome!</h4>
+        <h4>Welcome!, <?= e($student['name']) ?>!</h4>
         <hr>
         <div class="complaint_summary">
             <div class="dashboard_card">

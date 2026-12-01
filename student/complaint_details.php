@@ -1,7 +1,14 @@
 <?php
+    //authentication 
+    require_once __DIR__ . "/../includes/auth.php";
+    require_role("Student");
+
+    $student = current_user();
+    $student_id = $student['id'];
+
     $errors = [];
 
-    //authentication and database connection
+    //database connection through auth.php
 
     //retrieve complaint id and details
     $complaint_id = $_GET['id'] ?? '';
@@ -25,6 +32,7 @@
     //integrate styling and layout
     $pageTitle = "Complaint Details";
     $layoutRole = "student";
+    $baseUrl = BASE_URL;
 
     require_once __DIR__ . "/../includes/header.php";
 ?>
@@ -41,7 +49,7 @@
         <?php if (!empty($errors)): ?>
                 <div class="alert alert-danger">
                     <?php foreach ($errors as $error): ?>
-                        <div><?= htmlspecialchars($error) ?></div>
+                        <div><?= e($error) ?></div>
                     <?php endforeach; ?>
                 </div>
         <?php else: ?>

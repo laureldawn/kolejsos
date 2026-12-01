@@ -1,7 +1,14 @@
 <?php
+    //authentication 
+    require_once __DIR__ . "/../includes/auth.php";
+    require_role("Student");
+
+    $student = current_user();
+    $student_id = $student['id'];
+
     $errors = [];
-    
-    //authentication and database connection
+
+    //database connection through auth.php
 
     //search and filter processing
     function getGetValue($name) {
@@ -38,6 +45,7 @@
     //integrate styling and layout
     $pageTitle = "My Complaints";
     $layoutRole = "student";
+    $baseUrl = BASE_URL;
 
     require_once __DIR__ . "/../includes/header.php";
 ?>
@@ -52,7 +60,7 @@
         <?php if (!empty($errors)): ?>
             <div class="alert alert-danger">
                 <?php foreach ($errors as $error): ?>
-                    <div><?= htmlspecialchars($error) ?></div>
+                    <div><?= e($error) ?></div>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
@@ -63,7 +71,7 @@
 
         <form method="GET">
             <label for="search">Search Complaints</label> <br>
-            <input id="search" name="search" type="search" placeholder="Search by complaint title..." maxlength="100" value="<?= htmlspecialchars($search) ?>">
+            <input id="search" name="search" type="search" placeholder="Search by complaint title..." maxlength="100" value="<?= e($search) ?>">
             <br>
             <label for="complaint_status">Status</label>
             <select id="complaint_status" name="complaint_status">

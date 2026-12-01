@@ -1,8 +1,15 @@
 <?php
+    //authentication 
+    require_once __DIR__ . "/../includes/auth.php";
+    require_role("Student");
+
+    $student = current_user();
+    $student_id = $student['id'];
+
     $errors = [];
     $can_edit = false;
 
-    //authentication and database connection
+    //database connection through auth.php
 
     //retrieve complaint id and details
     $complaint_id = $_GET['id'] ?? '';
@@ -24,6 +31,7 @@
 
     //retreive form inputs
     if ($_SERVER["REQUEST_METHOD"] === "POST" && $can_edit && empty($errors)) {
+        csrf_check();
         //reusable input retrieval function
         function getPostValue($name) {
             $value = $_POST[$name] ?? "";
@@ -133,13 +141,16 @@
             //update existing complaint details in database
             //save additional uploaded images
             //insert complaint update history
+            
             //redirect to complaint details page with success message
+            redirect("/student/complaint_details.php?id=" . $complaint_id . "&success=Complaint updated successfully");
         }
     }
 
     //integrate styling and layout
     $pageTitle = "Edit Complaint";
     $layoutRole = "student";
+    $baseUrl = BASE_URL;
 
     require_once __DIR__ . "/../includes/header.php";
 ?>
@@ -155,7 +166,7 @@
         <?php if (!empty($errors)): ?>
             <div class="alert alert-danger">
                 <?php foreach ($errors as $error): ?>
-                    <div><?= htmlspecialchars($error) ?></div>
+                    <div><?= e($error) ?></div>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
@@ -168,6 +179,7 @@
 
             <hr>
             <form method="POST" enctype="multipart/form-data">
+                <?= csrf_field() ?>
                 <h2>Complaint Information</h2>
                 <label for="complaint_title">Complaint Title</label>
                 <input type="text" id="complaint_title" name="complaint_title" value="Ceiling fan not working" maxlength="100" required>
