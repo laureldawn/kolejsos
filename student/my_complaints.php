@@ -148,9 +148,11 @@
 
     //retrieve session-based confirmation message
     $success_message = $_SESSION["success_message"] ?? "";
+    $error_message = $_SESSION["error_message"] ?? "";
 
     //remove message after retrieval
     unset($_SESSION["success_message"]);
+    unset($_SESSION["error_message"]);
 
     //integrate styling and layout
     $pageTitle = "My Complaints";
@@ -169,6 +171,12 @@
         <?php if ($success_message !== ""): ?>
             <div class="alert alert-success">
                 <?= e($success_message) ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($error_message !== ""): ?>
+            <div class="alert alert-danger">
+                <?= e($error_message) ?>
             </div>
         <?php endif; ?>
 
@@ -313,9 +321,15 @@
                                         Edit
                                     </a>
 
-                                    <button type="button">
-                                        Withdraw
-                                    </button>
+                                    <form method = "POST" action = "withdraw_complaint.php" style = "display: inline;"
+                                        onsubmit="return confirm('Are you sure you want to withdraw this complaint? Once withdrawn, you will not be able to edit or reverse this action.');"
+
+                                        <?= csrf_field() ?>
+
+                                        <input type="hidden" name="complaint_id" value="<?=  (int)$complaint['Complaint_ID'] ?>">
+                                        <button type="submit">Withdraw</button>
+
+                                    </form>
 
                                 <?php endif; ?>
                             </td>
