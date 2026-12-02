@@ -11,8 +11,9 @@ $baseUrl = '/kolejsos';
 $stats = [
     ['Total Complaints', 24, 'clipboard-check', 'total'],
     ['Pending', 8, 'clock', 'pending'],
-    ['In Progress', 6, 'tools', 'progress'],
-    ['Resolved', 10, 'check-circle', 'resolved']
+    ['In Progress', 6, 'hourglass-split', 'progress'],
+    ['Resolved', 10, 'check-circle', 'resolved'],
+    ['Withdrawn', 0, 'x-circle', 'withdrawn']
 ];
 
 // Temporary complaint records
@@ -42,15 +43,7 @@ require_once __DIR__ . '/includes/header.php';
     require_once __DIR__ . '/includes/admin_sidebar.php';
     ?>
 
-    <main class="dashboard-content">
-
-        <!-- Preview notice -->
-        <div class="alert dashboard-preview-notice">
-            <i class="bi bi-info-circle" aria-hidden="true"></i>
-            <div><strong>Development preview</strong><br>
-                This dashboard currently displays sample data.
-            </div>
-        </div>
+    <main class="dashboard-content admin-preview">
 
         <!-- Page heading -->
         <h1 class="dashboard-title">
@@ -61,39 +54,30 @@ require_once __DIR__ . '/includes/header.php';
             Monitor residential college maintenance complaints.
         </p>
 
+        <!-- Preview notice -->
+        <div class="alert dashboard-preview-notice">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <div><strong>Development preview</strong><br>
+                This dashboard currently displays sample data.
+            </div>
+        </div>
+
         <!-- Statistics cards -->
-        <div class="row g-3 mb-4">
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
 
             <?php foreach ($stats as $stat): ?>
 
-                <div class="col-sm-6 col-xl-3">
+                <div class="col">
 
                     <div class="card stat-card stat-card-<?= htmlspecialchars($stat[3]) ?> h-100">
 
                         <div class="card-body">
 
-                            <div class="d-flex justify-content-between
-                                align-items-center">
-
-                                <div>
-
-                                    <p class="stat-label">
-                                        <?= htmlspecialchars($stat[0]) ?>
-                                    </p>
-
-                                    <h2 class="stat-number">
-                                        <?= (int) $stat[1] ?>
-                                    </h2>
-
-                                </div>
-
-                                <div class="stat-icon stat-<?= htmlspecialchars($stat[3]) ?>">
-
-                                    <i class="bi bi-<?= htmlspecialchars($stat[2]) ?>" aria-hidden="true"></i>
-
-                                </div>
-
+                            <div class="admin-stat-icon mb-3">
+                                <i class="bi bi-<?= htmlspecialchars($stat[2]) ?>" aria-hidden="true"></i>
                             </div>
+                            <p class="stat-label"><?= htmlspecialchars($stat[0]) ?></p>
+                            <h2 class="stat-number"><?= (int) $stat[1] ?></h2>
 
                         </div>
 
@@ -106,13 +90,13 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <!-- Complaint filters -->
-        <div class="card filter-card mb-4">
+        <div class="card filter-card admin-panel mb-4">
 
             <div class="card-header dashboard-card-header">
 
                 <h5 class="mb-0">
-                    <i class="bi bi-funnel me-2"></i>
-                    Filter Complaints
+                    <i class="bi bi-sliders me-2"></i>
+                    Search &amp; Filter
                 </h5>
 
             </div>
@@ -221,23 +205,14 @@ require_once __DIR__ . '/includes/header.php';
 
                     <div class="col-12">
 
-                        <button type="button"
-                            id="applyFilters"
-                            class="btn btn-primary">
-
-                            <i class="bi bi-search me-2"></i>
-                            Apply Filters
-
-                        </button>
-
-                        <button type="button"
-                            id="resetFilters"
-                            class="btn btn-outline-secondary">
-
-                            <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>
-                            Reset
-
-                        </button>
+                        <div class="admin-filter-actions d-flex flex-wrap justify-content-end gap-2">
+                            <button type="button" id="resetFilters" class="btn btn-outline-primary">
+                                <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Reset
+                            </button>
+                            <button type="button" id="applyFilters" class="btn btn-primary">
+                                <i class="bi bi-funnel me-2" aria-hidden="true"></i>Apply Filters
+                            </button>
+                        </div>
 
                         <p id="filterMessage"
                             class="small text-muted mt-2 mb-0"
@@ -257,12 +232,12 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <!-- Recent complaints table -->
-        <div class="card">
+        <div class="card admin-panel">
 
             <div class="card-header dashboard-card-header">
 
                 <h5 class="mb-0">
-                    Recent Complaints
+                    <i class="bi bi-clipboard-check me-2" aria-hidden="true"></i>Recent Complaints
                 </h5>
 
             </div>

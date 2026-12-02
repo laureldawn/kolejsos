@@ -2070,3 +2070,22 @@ textarea.form-control { min-height: 120px; resize: vertical; }
     }
 
 }
+
+/* Admin dashboard preview only. */
+.admin-preview .stat-card { border: 0; border-radius: 12px; box-shadow: none; }
+.admin-preview .stat-card .card-body { padding: 24px; }
+.admin-preview .admin-stat-icon { font-size: 1.7rem; }
+.admin-preview .stat-label { font-family: 'Fjalla One', sans-serif; font-size: 1rem; }
+.admin-preview .stat-card-withdrawn { background: #e3dfe5; color: #29252b; }
+.admin-preview .admin-panel { border-radius: 14px; padding: 12px; overflow: hidden; }
+.admin-preview .admin-panel .card-header { background: transparent; }
+.admin-preview .priority-high { background: #f3c2c4; color: #713b40; }
+.admin-preview .btn-outline-primary { color: #744577; border-color: #744577; }
+.admin-preview .btn-outline-primary:hover:not(:disabled) { background: #744577; color: white; }
+.admin-preview .table-responsive { overflow-x: auto; }
+.admin-preview .dashboard-table { min-width: 850px; }
+@media (max-width: 575.98px) {
+    .admin-preview .stat-card .card-body { padding: 16px; }
+    .admin-preview .admin-filter-actions > .btn { flex: 1 1 0; }
+    .admin-preview .admin-panel { padding: 4px; }
+}
