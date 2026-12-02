@@ -8,19 +8,74 @@
 
     $errors = [];
 
-    //database connection through auth.php
-
     $complaint_summary = [
-        'total' => 1,
-        'pending' => 1,
+        'total' => 0,
+        'pending' => 0,
         'in_progress' => 0,
         'resolved' => 0,
         'withdrawn' => 0
     ];
 
-    //retreive recent complaints from database
-    //sort complaints by submission date in descending order
-    //display feedback when no complaints are found
+    $recent_complaints = [];
+
+    //retrieve complaint counts grouped by status
+    $stmt = $pdo->prepare(
+        "SELECT
+            s.Status_name,
+            COUNT(*) AS complaint_count
+        FROM complaints c
+        INNER JOIN statuses s
+            ON c.Complaint_status_ID = s.Status_ID
+        WHERE c.Complaint_user_ID = ?
+        GROUP BY s.Status_name"
+    );
+
+    $stmt->execute([$student_id]);
+
+    $summary_rows = $stmt->fetchAll();
+
+    //map database status names to summary array keys
+    $status_map = [
+        'Pending' => 'pending',
+        'In Progress' => 'in_progress',
+        'Resolved' => 'resolved',
+        'Withdrawn' => 'withdrawn'
+    ];
+
+    //populate complaint summary
+    foreach ($summary_rows as $row) {
+
+        $status = $row['Status_name'];
+        $count = (int)$row['complaint_count'];
+
+        $complaint_summary['total'] += $count;
+
+        if (isset($status_map[$status])) {
+
+            $key = $status_map[$status];
+
+            $complaint_summary[$key] = $count;
+        }
+    }
+
+    //retrieve five most recent complaints
+    $stmt = $pdo->prepare(
+        "SELECT
+            c.Complaint_ID,
+            c.Complaint_title,
+            s.Status_name
+        FROM complaints c
+        INNER JOIN statuses s
+            ON c.Complaint_status_ID = s.Status_ID
+        WHERE c.Complaint_user_ID = ?
+        ORDER BY c.Complaint_submitted_at DESC,
+                c.Complaint_ID DESC
+        LIMIT 5"
+    );
+
+    $stmt->execute([$student_id]);
+
+    $recent_complaints = $stmt->fetchAll();
 
     //integrate styling and layout
     $pageTitle = "Dashboard";
@@ -46,7 +101,7 @@
             </div>
         <?php endif; ?>
 
-        <h4>Welcome!, <?= e($student['name']) ?>!</h4>
+        <h4>Welcome, <?= e($student['name']) ?>!</h4>        
         <hr>
         <div class="complaint_summary">
             <div class="dashboard_card">
@@ -81,9 +136,11 @@
         <hr>
 
         <h2>Recent Complaints</h2>
+
         <table border="1">
+
             <thead>
-                <tr align="center">
+                <tr>
                     <th>Title</th>
                     <th>Status</th>
                     <th>Actions</th>
@@ -91,14 +148,51 @@
             </thead>
 
             <tbody>
-                <tr align="center">
-                    <td>Ceiling fan not working</td>
-                    <td>Pending</td>
-                    <td>
-                        <a href="complaint_details.php?id=1">View</a>
-                        <a href="edit_complaint.php?id=1">Edit</a>
-                    </td>
-                </tr>
+
+                <?php if (empty($recent_complaints)): ?>
+
+                    <tr>
+                        <td colspan="3">
+                            You have not submitted any complaints yet.
+                        </td>
+                    </tr>
+
+                <?php else: ?>
+
+                    <?php foreach ($recent_complaints as $complaint): ?>
+
+                        <tr>
+
+                            <td>
+                                <?= e($complaint['Complaint_title']) ?>
+                            </td>
+
+                            <td>
+                                <?= e($complaint['Status_name']) ?>
+                            </td>
+
+                            <td>
+
+                                <a href="complaint_details.php?id=<?= (int)$complaint['Complaint_ID'] ?>">
+                                    View
+                                </a>
+
+                                <?php if ($complaint['Status_name'] === "Pending"): ?>
+
+                                    <a href="edit_complaint.php?id=<?= (int)$complaint['Complaint_ID'] ?>">
+                                        Edit
+                                    </a>
+
+                                <?php endif; ?>
+
+                            </td>
+
+                        </tr>
+
+                    <?php endforeach; ?>
+
+                <?php endif; ?>
+
             </tbody>
 
         </table>
