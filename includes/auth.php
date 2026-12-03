@@ -7,7 +7,10 @@
  *   require_role('Student');   // student pages  (Member 3)
  *   require_role('Admin');     // admin pages    (Member 4)
  */
-require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/database.php';
+if (!defined('BASE_URL')) {
+    define('BASE_URL', getenv('KOLEJSOS_BASE_URL') !== false ? getenv('KOLEJSOS_BASE_URL') : '/kolejsos');
+}
 
 // --- Secure session cookie settings (must be set BEFORE session_start) ---
 if (session_status() === PHP_SESSION_NONE) {
