@@ -212,7 +212,7 @@
             <h3>Location Information</h3>
 
             <p>
-                <strong>Kolej:</strong>
+                <strong>Residential College (Kolej):</strong>
                 <?= e($complaint['Kolej_name']) ?>
             </p>
 

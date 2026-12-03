@@ -89,7 +89,7 @@
         }
 
         if ($location_details === "") {
-            $errors[] = "Location details is required.";
+            $errors[] = "Location details are required.";
         }
 
         if ($complaint_description === "") {
@@ -118,7 +118,7 @@
         }
 
         if ($priority_id !== "" && !in_array($priority_id, $valid_priority_ids, true)) {
-            $errors[] = "Invalid priority id.";
+            $errors[] = "Invalid priority.";
         }
 
         if ($location_type !== "" && !in_array($location_type, ["Room", "Common Area"], true)) {
@@ -415,7 +415,7 @@
                 <hr>
 
                 <h2>Supporting Evidence</h2>
-                <label for="images">Upload images (optional)</label>
+                <label for="images">Upload Images (Optional)</label>
                 <input type="file" id="images" name="images[]" accept="image/jpeg, image/png" multiple>
 
                 <hr>

@@ -197,7 +197,7 @@
 
         </table>
 
-        <a href="my_complaints.php">View all complaints</a>
+        <a href="my_complaints.php">View All Complaints</a>
 
     </main>
 </div>

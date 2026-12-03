@@ -220,7 +220,7 @@
         }
 
         if ($location_details === "") {
-            $errors[] = "Location details is required.";
+            $errors[] = "Location details are required.";
         }
 
         if ($complaint_description === "") {
@@ -250,7 +250,7 @@
         }
 
         if ($priority_id !== "" && !in_array($priority_id, $valid_priority_ids, true)) {
-            $errors[] = "Invalid priority ID.";
+            $errors[] = "Invalid priority.";
         }
 
         if ($location_type !== "" && !in_array($location_type, ["Room", "Common Area"], true)) {
@@ -621,7 +621,7 @@
                 <h2>Location Information</h2>
                 <label for="kolej">Residential College (Kolej)</label>
                 <select id="kolej" name="kolej" required>
-                    <option value="">Select residential college</option>
+                    <option value="">Select Kolej</option>
                     
                     <?php foreach ($kolejs as $kolej_row): ?>
 
