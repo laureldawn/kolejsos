@@ -1,7 +1,17 @@
 <?php
+    //authentication
+    require_once __DIR__ . "/../includes/auth.php";
+    require_role("Student");
+
+    $student = current_user();
+    $student_id = $student['id'];
+
     $errors = [];
 
-    //authentication and database connection
+    $complaint = null;
+    $images = [];
+    $updates = [];
+    $can_edit = false;
 
     //retrieve complaint id and details
     $complaint_id = $_GET['id'] ?? '';
@@ -9,24 +19,128 @@
     //validate complaint id
     if ($complaint_id === '') {
         $errors[] = "Complaint ID is required.";
-    } elseif (filter_var($complaint_id, FILTER_VALIDATE_INT) === false || (int)$complaint_id <= 0) {
+    } elseif (
+        !is_string($complaint_id) ||
+        filter_var($complaint_id, FILTER_VALIDATE_INT) === false ||
+        (int)$complaint_id <= 0
+    ) {
         $errors[] = "Invalid complaint ID.";
     } else {
         $complaint_id = (int)$complaint_id;
     }
 
-    //retrieve complaint details from database
-    //verify complaint ownership (ensure the logged-in student has access to view the complaint)
-    //display feedback when complaint is not found 
+    //retrieve complaint details & verify ownership from database
+    if (empty($errors)) {
+
+        $stmt = $pdo->prepare(
+            "SELECT
+                c.Complaint_ID,
+                c.Complaint_title,
+                c.Complaint_description,
+                c.Complaint_location_type,
+                c.Complaint_location_detail,
+                c.Complaint_submitted_at,
+                c.Complaint_updated_at,
+                cat.Category_name,
+                k.Kolej_name,
+                p.Priority_level,
+                s.Status_name
+            FROM complaints c
+            INNER JOIN categories cat
+                ON c.Complaint_category_ID = cat.Category_ID
+            INNER JOIN kolejs k
+                ON c.Complaint_kolej_ID = k.Kolej_ID
+            INNER JOIN complaint_priorities p
+                ON c.Complaint_priority_ID = p.Priority_ID
+            INNER JOIN statuses s
+                ON c.Complaint_status_ID = s.Status_ID
+            WHERE c.Complaint_ID = ?
+                AND c.Complaint_user_ID = ?"
+        );
+
+        $stmt->execute([
+            $complaint_id,
+            $student_id
+        ]);
+
+        $complaint = $stmt->fetch();
+
+        //verify complaint exists and belongs to student
+        if (!$complaint) {
+            $errors[] = "Complaint not found or access denied.";
+        }
+    }
+
     //retrieve supporting images
-    //retrieve update history
-    //check if complaint status is pending to allow edit or withdraw options
+    if (empty($errors) && $complaint) {
+
+        //retrieve supporting images
+        $stmt = $pdo->prepare(
+            "SELECT
+                Image_ID,
+                Image_file_name,
+                Image_file_path,
+                Image_mime_type,
+                Image_uploaded_at
+            FROM complaint_images
+            WHERE Image_complaint_ID = ?
+            ORDER BY Image_uploaded_at ASC,
+                    Image_ID ASC"
+        );
+
+        $stmt->execute([$complaint_id]);
+
+        $images = $stmt->fetchAll();
+
+        //retrieve complaint update history
+        $stmt = $pdo->prepare(
+            "SELECT
+                cu.Update_ID,
+                cu.Update_remarks,
+                cu.Update_created_at,
+                s.Status_name,
+                p.Priority_level
+            FROM complaint_updates cu
+            INNER JOIN statuses s
+                ON cu.Update_status_ID = s.Status_ID
+            INNER JOIN complaint_priorities p
+                ON cu.Update_priority_ID = p.Priority_ID
+            WHERE cu.Update_complaint_ID = ?
+            ORDER BY cu.Update_created_at ASC,
+                    cu.Update_ID ASC"
+        );
+
+        $stmt->execute([$complaint_id]);
+
+        $updates = $stmt->fetchAll();
+
+        //only pending complaints can be edited or withdrawn
+        $can_edit = (
+            $complaint['Status_name'] === "Pending"
+        );
+    }
+
+    //retrieve session-based feedback messages
+    $success_message = $_SESSION["success_message"] ?? "";
+    $error_message = $_SESSION["error_message"] ?? "";
+
+    //remove messages after retrieval
+    unset($_SESSION["success_message"]);
+    unset($_SESSION["error_message"]);
 
     //integrate styling and layout
     $pageTitle = "Complaint Details";
     $layoutRole = "student";
+    $baseUrl = BASE_URL;
 
     require_once __DIR__ . "/../includes/header.php";
+
+    // Read-only controller: GET id; reads complaints and related tables.
+    // Renders the owned complaint or an error; no database writes.
+    $labelClass = static function ($value) {
+        $classes = ['Pending'=>'pending','In Progress'=>'in-progress','Resolved'=>'resolved','Withdrawn'=>'withdrawn','Low'=>'low','Medium'=>'medium','High'=>'high'];
+        return $classes[$value] ?? 'unknown';
+    };
 ?>
 
 <div class="dashboard-layout">
@@ -53,11 +167,12 @@
 
         </div>
 
-        <!-- Development notice -->
-        <div class="alert alert-warning mb-4">
-            <strong>Development preview</strong><br>
-            This page currently displays sample data.
-        </div>
+        <?php if ($success_message !== ""): ?>
+            <div class="alert alert-success" role="status"><?= e($success_message) ?></div>
+        <?php endif; ?>
+        <?php if ($error_message !== ""): ?>
+            <div class="alert alert-danger" role="alert"><?= e($error_message) ?></div>
+        <?php endif; ?>
 
         <!-- Display validation errors -->
         <?php if (!empty($errors)): ?>
@@ -68,13 +183,7 @@
                 <?php endforeach; ?>
             </div>
 
-        <?php elseif ($complaint_id !== 1): ?>
-
-            <div class="alert alert-warning">
-                Only sample complaint #1 is available in this preview.
-            </div>
-
-        <?php else: ?>
+        <?php elseif ($complaint): ?>
 
             <!-- Complaint overview -->
             <section class="complaint-detail-card">
@@ -83,21 +192,20 @@
 
                     <div>
                         <p class="complaint-reference">
-                            Complaint #1
+                            Complaint #<?= (int)$complaint['Complaint_ID'] ?>
                         </p>
 
-                        <h2>Ceiling fan not working</h2>
+                        <h2><?= e($complaint['Complaint_title']) ?></h2>
                     </div>
 
                     <div class="complaint-detail-badges">
 
-                        <span class="complaint-label label-pending">
-                            <i class="bi bi-clock me-1"></i>
-                            Pending
+                        <span class="complaint-label label-<?= e($labelClass($complaint['Status_name'])) ?>">
+                            <?= e($complaint['Status_name']) ?>
                         </span>
 
-                        <span class="complaint-label label-high">
-                            High Priority
+                        <span class="complaint-label label-<?= e($labelClass($complaint['Priority_level'])) ?>">
+                            <?= e($complaint['Priority_level']) ?> Priority
                         </span>
 
                     </div>
@@ -108,22 +216,22 @@
 
                     <div class="complaint-detail-item">
                         <span>Complaint ID</span>
-                        <p>#1</p>
+                        <p>#<?= (int)$complaint['Complaint_ID'] ?></p>
                     </div>
 
                     <div class="complaint-detail-item">
                         <span>Category</span>
-                        <p>Electrical</p>
+                        <p><?= e($complaint['Category_name']) ?></p>
                     </div>
 
                     <div class="complaint-detail-item">
                         <span>Date Submitted</span>
-                        <p>28/11/2026</p>
+                        <p><?= e(date("d/m/Y h:i A", strtotime($complaint['Complaint_submitted_at']))) ?></p>
                     </div>
 
                     <div class="complaint-detail-item">
                         <span>Last Updated</span>
-                        <p>28/11/2026</p>
+                        <p><?= e(date("d/m/Y h:i A", strtotime($complaint['Complaint_updated_at']))) ?></p>
                     </div>
 
                 </div>
@@ -142,17 +250,17 @@
 
                     <div class="complaint-detail-item">
                         <span>Residential College</span>
-                        <p>Kolej Allamanda</p>
+                        <p><?= e($complaint['Kolej_name']) ?></p>
                     </div>
 
                     <div class="complaint-detail-item">
                         <span>Location Type</span>
-                        <p>Room</p>
+                        <p><?= e($complaint['Complaint_location_type']) ?></p>
                     </div>
 
                     <div class="complaint-detail-item">
                         <span>Location Details</span>
-                        <p>K4/B/1/1A</p>
+                        <p><?= e($complaint['Complaint_location_detail']) ?></p>
                     </div>
 
                 </div>
@@ -168,9 +276,7 @@
                 </h2>
 
                 <p class="complaint-description">
-                    The ceiling fan in my room is not working
-                    even after turning on and off the switch.
-                    But the lights are working.
+                    <?= nl2br(e($complaint['Complaint_description'])) ?>
                 </p>
 
             </section>
@@ -183,24 +289,19 @@
                     Supporting Evidence
                 </h2>
 
-                <div class="complaint-evidence-gallery">
-
-                    <a href="sample_fanrosak.jpeg"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="complaint-evidence-item">
-
-                        <img src="sample_fanrosak.jpeg"
-                            alt="Ceiling fan not working">
-
-                        <span>
-                            <i class="bi bi-arrows-fullscreen me-1"></i>
-                            View image
-                        </span>
-
-                    </a>
-
-                </div>
+                <?php if (empty($images)): ?>
+                    <p class="text-muted">No supporting images were uploaded.</p>
+                <?php else: ?>
+                    <div class="complaint-evidence-gallery">
+                        <?php foreach ($images as $image): ?>
+                            <?php $imageUrl = rtrim($baseUrl, '/') . '/' . ltrim($image['Image_file_path'], '/'); ?>
+                            <a href="<?= e($imageUrl) ?>" target="_blank" rel="noopener noreferrer" class="complaint-evidence-item">
+                                <img src="<?= e($imageUrl) ?>" alt="Supporting evidence for complaint">
+                                <span><i class="bi bi-arrows-fullscreen me-1"></i> View image</span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
 
             </section>
 
@@ -226,25 +327,18 @@
                         </thead>
 
                         <tbody>
-                            <tr>
-
-                                <td>28/11/2026</td>
-
-                                <td>
-                                    <span class="complaint-label label-pending">
-                                        Pending
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <span class="complaint-label label-high">
-                                        High
-                                    </span>
-                                </td>
-
-                                <td>Complaint Submitted</td>
-
-                            </tr>
+                            <?php if (empty($updates)): ?>
+                                <tr><td colspan="4">No complaint updates available.</td></tr>
+                            <?php else: ?>
+                                <?php foreach ($updates as $update): ?>
+                                    <tr>
+                                        <td><?= e(date("d/m/Y h:i A", strtotime($update['Update_created_at']))) ?></td>
+                                        <td><span class="complaint-label label-<?= e($labelClass($update['Status_name'])) ?>"><?= e($update['Status_name']) ?></span></td>
+                                        <td><span class="complaint-label label-<?= e($labelClass($update['Priority_level'])) ?>"><?= e($update['Priority_level']) ?></span></td>
+                                        <td><?= nl2br(e($update['Update_remarks'] ?? '-')) ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </tbody>
 
                     </table>
@@ -253,29 +347,16 @@
 
             </section>
 
-                <!-- Complaint actions -->
+            <?php if ($can_edit): ?>
                 <div class="complaint-detail-actions">
-
-                    <button type="button"
-                            class="btn btn-outline-danger"
-                            data-bs-toggle="modal"
-                            data-bs-target="#confirmationModal"
-                            data-confirm-title="Withdraw complaint?"
-                            data-confirm-message="Are you sure you want to withdraw this complaint? Your complaint history will be retained."
-                            data-confirm-button="Withdraw Complaint">
-
-                        <i class="bi bi-x-circle me-2"></i>
-                        Withdraw Complaint
-
-                    </button>
-
-                    <a href="edit_complaint.php?id=1"
-                    class="btn btn-primary">
-                        <i class="bi bi-pencil me-2"></i>
-                        Edit Complaint
-                    </a>
-
+                    <form method="POST" action="withdraw_complaint.php" onsubmit="return confirm('Are you sure you want to withdraw this complaint? Once withdrawn, you will not be able to edit it or reverse this action.');">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="complaint_id" value="<?= (int)$complaint['Complaint_ID'] ?>">
+                        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle me-2"></i> Withdraw Complaint</button>
+                    </form>
+                    <a href="edit_complaint.php?id=<?= (int)$complaint['Complaint_ID'] ?>" class="btn btn-primary"><i class="bi bi-pencil me-2"></i> Edit Complaint</a>
                 </div>
+            <?php endif; ?>
 
         <?php endif; ?>
 
@@ -284,6 +365,6 @@
 </div>
 
 <!--footer-->
-<?php require_once __DIR__ . "/../includes/confirmation_modal.php"; ?>
+
 
 <?php require_once __DIR__ . "/../includes/footer.php"; ?>

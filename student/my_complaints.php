@@ -1,7 +1,14 @@
 <?php
+    //authentication
+    require_once __DIR__ . "/../includes/auth.php";
+    require_role("Student");
+
+    $student = current_user();
+    $student_id = $student['id'];
+
     $errors = [];
-    
-    //authentication and database connection
+
+    //database connection through auth.php
 
     //search and filter processing
     function getGetValue($name) {
@@ -15,29 +22,142 @@
     $complaint_category = getGetValue('complaint_category');
     $priority_id = getGetValue('priority_id');
 
+    //retrieve complaint statuses
+    $stmt = $pdo->prepare(
+        "SELECT Status_ID, Status_name
+        FROM statuses
+        ORDER BY Status_ID"
+    );
+    $stmt->execute();
+    $statuses = $stmt->fetchAll();
+
+    //retrieve complaint categories
+    $stmt = $pdo->prepare(
+        "SELECT Category_ID, Category_name
+        FROM categories
+        ORDER BY Category_name"
+    );
+    $stmt->execute();
+    $categories = $stmt->fetchAll();
+
+    //retrieve complaint priorities
+    $stmt = $pdo->prepare(
+        "SELECT Priority_ID, Priority_level
+        FROM complaint_priorities
+        ORDER BY Priority_ID"
+    );
+    $stmt->execute();
+    $priorities = $stmt->fetchAll();
+
+    //extract valid IDs for server-side validation
+    $valid_status_ids = array_map(
+        'strval', array_column($statuses, 'Status_ID')
+    );
+
+    $valid_category_ids = array_map(
+        'strval', array_column($categories, 'Category_ID')
+    );
+
+    $valid_priority_ids = array_map(
+        'strval', array_column($priorities, 'Priority_ID')
+    );
+
     // validate inputs
-    if ($complaint_status !== "" && !in_array($complaint_status, ["1", "2", "3", "4"], true)) {
+    if ($complaint_status !== "" && !in_array($complaint_status, $valid_status_ids, true)) {
         $errors[] = "Invalid complaint status.";
     }
-    if ($complaint_category !== "" && !in_array($complaint_category, ["1", "2", "3"], true)) {
+
+    if ($complaint_category !== "" && !in_array($complaint_category, $valid_category_ids, true)) {
         $errors[] = "Invalid complaint category.";
     }
-    if ($priority_id !== "" && !in_array($priority_id, ["1", "2", "3"], true)) {
+
+    if ($priority_id !== "" && !in_array($priority_id, $valid_priority_ids, true)) {
         $errors[] = "Invalid priority.";
     }
 
-    //validate search input 
     if (mb_strlen($search) > 100) {
         $errors[] = "Search term must not exceed 100 characters.";
     }
 
-    //retrieve complaints from database  
-    //apply search and filter criteria to the query
-    //display feedback when no complaints match the search or filter criteria
+    //initialise complaint results
+    $complaints = [];
+
+    //retrieve complaints belonging to the logged-in student
+    if (empty($errors)) {
+
+        $sql = "SELECT
+                    c.Complaint_ID,
+                    c.Complaint_title,
+                    cat.Category_name,
+                    p.Priority_level,
+                    s.Status_name,
+                    c.Complaint_submitted_at
+                FROM complaints c
+                INNER JOIN categories cat
+                    ON c.Complaint_category_ID = cat.Category_ID
+                INNER JOIN complaint_priorities p
+                    ON c.Complaint_priority_ID = p.Priority_ID
+                INNER JOIN statuses s
+                    ON c.Complaint_status_ID = s.Status_ID
+                WHERE c.Complaint_user_ID = ?";
+
+        $params = [$student_id];
+
+        //apply search condition
+        if ($search !== "") {
+            $sql .= " AND c.Complaint_title LIKE ?";
+            $params[] = "%" . $search . "%";
+        }
+
+        //apply status filter
+        if ($complaint_status !== "") {
+            $sql .= " AND c.Complaint_status_ID = ?";
+            $params[] = (int)$complaint_status;
+        }
+
+        //apply category filter
+        if ($complaint_category !== "") {
+            $sql .= " AND c.Complaint_category_ID = ?";
+            $params[] = (int)$complaint_category;
+        }
+
+        //apply priority filter
+        if ($priority_id !== "") {
+            $sql .= " AND c.Complaint_priority_ID = ?";
+            $params[] = (int)$priority_id;
+        }
+
+        //display newest complaints first
+        $sql .= " ORDER BY c.Complaint_submitted_at DESC,
+                        c.Complaint_ID DESC";
+
+        //execute prepared statement
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+
+        $complaints = $stmt->fetchAll();
+    }
+
+    //check whether search or filters are applied
+    $filters_applied = (
+        $search !== "" ||
+        $complaint_status !== "" ||
+        $complaint_category !== "" ||
+        $priority_id !== ""
+    );
+
+    //retrieve session-based confirmation message
+    $success_message = $_SESSION["success_message"] ?? "";
+    $error_message = $_SESSION["error_message"] ?? "";
+
+    //remove message after retrieval
+    unset($_SESSION["success_message"]);
+    unset($_SESSION["error_message"]);
 
     //integrate styling and layout
     $pageTitle = "My Complaints";
     $layoutRole = "student";
+    $baseUrl = BASE_URL;
 
     require_once __DIR__ . "/../includes/header.php";
 ?>
@@ -66,11 +186,17 @@
 
         </div>
 
-        <!-- Development notice -->
-        <div class="alert alert-warning mb-4">
-            <strong>Development preview</strong><br>
-            This page currently displays sample data.
-        </div>
+        <?php if ($success_message !== ""): ?>
+            <div class="alert alert-success">
+                <?= e($success_message) ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($error_message !== ""): ?>
+            <div class="alert alert-danger">
+                <?= e($error_message) ?>
+            </div>
+        <?php endif; ?>
 
         <!-- Display validation errors -->
         <?php if (!empty($errors)): ?>
@@ -133,25 +259,11 @@
 
                             <option value="">All statuses</option>
 
-                            <option value="1"
-                                <?= $complaint_status === "1" ? "selected" : "" ?>>
-                                Pending
-                            </option>
-
-                            <option value="2"
-                                <?= $complaint_status === "2" ? "selected" : "" ?>>
-                                In Progress
-                            </option>
-
-                            <option value="3"
-                                <?= $complaint_status === "3" ? "selected" : "" ?>>
-                                Resolved
-                            </option>
-
-                            <option value="4"
-                                <?= $complaint_status === "4" ? "selected" : "" ?>>
-                                Withdrawn
-                            </option>
+                            <?php foreach ($statuses as $option): ?>
+                                <option value="<?= (int)$option['Status_ID'] ?>" <?= $complaint_status === (string)$option['Status_ID'] ? "selected" : "" ?>>
+                                    <?= e($option['Status_name']) ?>
+                                </option>
+                            <?php endforeach; ?>
 
                         </select>
 
@@ -171,20 +283,11 @@
 
                             <option value="">All categories</option>
 
-                            <option value="1"
-                                <?= $complaint_category === "1" ? "selected" : "" ?>>
-                                Electrical
-                            </option>
-
-                            <option value="2"
-                                <?= $complaint_category === "2" ? "selected" : "" ?>>
-                                Plumbing
-                            </option>
-
-                            <option value="3"
-                                <?= $complaint_category === "3" ? "selected" : "" ?>>
-                                Furniture
-                            </option>
+                            <?php foreach ($categories as $option): ?>
+                                <option value="<?= (int)$option['Category_ID'] ?>" <?= $complaint_category === (string)$option['Category_ID'] ? "selected" : "" ?>>
+                                    <?= e($option['Category_name']) ?>
+                                </option>
+                            <?php endforeach; ?>
 
                         </select>
 
@@ -204,20 +307,11 @@
 
                             <option value="">All priorities</option>
 
-                            <option value="1"
-                                <?= $priority_id === "1" ? "selected" : "" ?>>
-                                Low
-                            </option>
-
-                            <option value="2"
-                                <?= $priority_id === "2" ? "selected" : "" ?>>
-                                Medium
-                            </option>
-
-                            <option value="3"
-                                <?= $priority_id === "3" ? "selected" : "" ?>>
-                                High
-                            </option>
+                            <?php foreach ($priorities as $option): ?>
+                                <option value="<?= (int)$option['Priority_ID'] ?>" <?= $priority_id === (string)$option['Priority_ID'] ? "selected" : "" ?>>
+                                    <?= e($option['Priority_level']) ?>
+                                </option>
+                            <?php endforeach; ?>
 
                         </select>
 
@@ -271,59 +365,40 @@
                     </thead>
 
                     <tbody>
-
-                        <!-- Temporary sample complaint -->
-                        <tr>
-
-                            <td>#1</td>
-
-                            <td>Ceiling fan not working</td>
-
-                            <td>Electrical</td>
-
-                            <td>
-                                <span class="complaint-label label-high">
-                                    High
-                                </span>
-                            </td>
-
-                            <td>
-                                <span class="complaint-label label-pending">
-                                    Pending
-                                </span>
-                            </td>
-
-                            <td>28/11/2026</td>
-
-                            <td>
-
-                                <div class="complaints-table-actions">
-
-                                    <a href="complaint_details.php?id=1"
-                                    class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-eye me-1"></i>
-                                        View
-                                    </a>
-
-                                    <a href="edit_complaint.php?id=1"
-                                    class="btn btn-sm btn-outline-secondary">
-                                        <i class="bi bi-pencil me-1"></i>
-                                        Edit
-                                    </a>
-
-                                    <button type="button"
-                                            class="btn btn-sm btn-outline-danger"
-                                            disabled>
-                                        <i class="bi bi-x-circle me-1"></i>
-                                        Withdraw
-                                    </button>
-
-                                </div>
-
-                            </td>
-
-                        </tr>
-
+                        <?php if (!empty($errors)): ?>
+                            <tr><td colspan="7">Unable to display complaints. Check your filters.</td></tr>
+                        <?php elseif (empty($complaints)): ?>
+                            <tr><td colspan="7" class="text-center py-4"><?= $filters_applied ? "No complaints match your search or filters." : "You have not submitted any complaints yet." ?></td></tr>
+                        <?php else: ?>
+                            <?php foreach ($complaints as $complaint): ?>
+                                <?php
+                                    $id = (int)$complaint['Complaint_ID'];
+                                    $priorityClass = strtolower($complaint['Priority_level']);
+                                    $statusClass = strtolower(str_replace(' ', '-', $complaint['Status_name']));
+                                ?>
+                                <tr>
+                                    <td>#<?= $id ?></td>
+                                    <td><?= e($complaint['Complaint_title']) ?></td>
+                                    <td><?= e($complaint['Category_name']) ?></td>
+                                    <td><span class="complaint-label label-<?= e($priorityClass) ?>"><?= e($complaint['Priority_level']) ?></span></td>
+                                    <td><span class="complaint-label label-<?= e($statusClass) ?>"><?= e($complaint['Status_name']) ?></span></td>
+                                    <td><?= e(date("d/m/Y", strtotime($complaint['Complaint_submitted_at']))) ?></td>
+                                    <td>
+                                        <div class="complaints-table-actions">
+                                            <a href="complaint_details.php?id=<?= $id ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye me-1"></i> View</a>
+                                            <?php if ($complaint['Status_name'] === "Pending"): ?>
+                                                <a href="edit_complaint.php?id=<?= $id ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil me-1"></i> Edit</a>
+                                                <form method="POST" action="withdraw_complaint.php" class="m-0 d-inline" onsubmit="return confirm('Are you sure you want to withdraw this complaint? Once withdrawn, you will not be able to edit it or reverse this action.');">
+                                                    <?= csrf_field() ?>
+                                                    <input type="hidden" name="complaint_id" value="<?= $id ?>">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle me-1"></i> Withdraw</button>
+                                                </form>
+                                            <?php endif; ?>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </tbody>
 
                 </table>
@@ -332,7 +407,7 @@
 
         </div>
 
-    </main> 
+    </main>
 </div>
 
 <!--footer-->

@@ -1,6 +1,14 @@
 <?php
-    $errors=[];
-    $validation_successful = false;
+    //authentication
+    require_once __DIR__ . "/../includes/auth.php";
+    require_role("Student");
+
+    $student = current_user();
+    $student_id = $student['id'];
+
+    $errors = [];
+
+    //database connection through auth.php
 
     //reusable input retrieval function
     function getPostValue($name) {
@@ -9,8 +17,54 @@
         return is_string($value) ? trim($value):"";
     }
 
+    //retrieve active complaint categories
+    $stmt = $pdo->prepare(
+        "SELECT Category_ID, Category_name
+        FROM categories
+        WHERE Category_is_active = 1
+        ORDER BY Category_name"
+    );
+    $stmt->execute();
+    $categories = $stmt->fetchAll();
+
+    //retrieve active kolej
+    $stmt = $pdo->prepare(
+        "SELECT Kolej_ID, Kolej_name
+        FROM kolejs
+        WHERE Kolej_is_active = 1
+        ORDER BY Kolej_name"
+    );
+    $stmt->execute();
+    $kolejs = $stmt->fetchAll();
+
+    //retrieve complaint priorities
+    $stmt = $pdo->prepare(
+        "SELECT Priority_ID, Priority_level
+        FROM complaint_priorities
+        ORDER BY Priority_ID"
+    );
+    $stmt->execute();
+    $priorities = $stmt->fetchAll();
+
+    //extract valid IDs for server-side validation
+    $valid_category_ids = array_map(
+        'strval', array_column($categories, 'Category_ID')
+    );
+
+    $valid_kolej_ids = array_map(
+        'strval', array_column($kolejs, 'Kolej_ID')
+    );
+
+    $valid_priority_ids = array_map(
+        'strval', array_column($priorities, 'Priority_ID')
+    );
+
+    // Input: POST complaint fields and optional images; writes complaints, complaint_images and complaint_updates.
+    // Response: redirect to My Complaints on success, or render validation errors.
     //retrieve form inputs
-    if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    if ($_SERVER["REQUEST_METHOD"] === "POST") {
+        csrf_check();
+
         $complaint_title = getPostValue("complaint_title");
         $complaint_category = getPostValue("complaint_category");
         $kolej = getPostValue("kolej");
@@ -23,7 +77,7 @@
         if ($complaint_title === "") {
             $errors[] = "Complaint title is required.";
         }
-        
+
         if ($complaint_category === "") {
             $errors[] = "Complaint category is required.";
         }
@@ -37,7 +91,7 @@
         }
 
         if ($location_details === "") {
-            $errors[] = "Location details is required.";
+            $errors[] = "Location details are required.";
         }
 
         if ($complaint_description === "") {
@@ -57,16 +111,16 @@
         }
 
         //validate category, kolej, priority and location type
-        if ($complaint_category !== "" && !in_array($complaint_category, ["1", "2", "3"], true)) {
+        if ($complaint_category !== "" && !in_array($complaint_category, $valid_category_ids, true)) {
             $errors[] = "Invalid complaint category.";
         }
 
-        if ($kolej !== "" && !in_array($kolej, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], true)) {
+        if ($kolej !== "" && !in_array($kolej, $valid_kolej_ids, true)) {
             $errors[] = "Invalid kolej.";
         }
 
-        if ($priority_id !== "" && !in_array($priority_id, ["1", "2", "3"], true)) {
-            $errors[] = "Invalid priority id.";
+        if ($priority_id !== "" && !in_array($priority_id, $valid_priority_ids, true)) {
+            $errors[] = "Invalid priority.";
         }
 
         if ($location_type !== "" && !in_array($location_type, ["Room", "Common Area"], true)) {
@@ -110,23 +164,174 @@
 
         //check validation results
         if (empty($errors)) {
-            $validation_successful = true;
 
-            //connect to database from Kadro's part
-            //retrieve logged-in student ID from Ashley
-            //insert complaint with pending status need database
-            //save uploaded images need database
-            //insert initial update history need database
+            //track saved images
+            $saved_files = [];
 
-            //redirect student 
-            header("Location: my_complaints.php");
-            exit;
+            try {
+                //start database transaction
+                $pdo->beginTransaction();
+
+                //retrieve pending status ID
+                $pending_id = get_status_id($pdo, "Pending");
+
+                //insert new complaint
+                $stmt = $pdo->prepare(
+                    "INSERT INTO complaints (
+                        Complaint_user_ID,
+                        Complaint_kolej_ID,
+                        Complaint_category_ID,
+                        Complaint_status_ID,
+                        Complaint_priority_ID,
+                        Complaint_title,
+                        Complaint_description,
+                        Complaint_location_type,
+                        Complaint_location_detail
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                );
+
+                $stmt->execute([
+                    $student_id,
+                    (int)$kolej,
+                    (int)$complaint_category,
+                    $pending_id,
+                    (int)$priority_id,
+                    $complaint_title,
+                    $complaint_description,
+                    $location_type,
+                    $location_details
+                ]);
+
+                //retrieve the last inserted complaint ID
+                $complaint_id = (int)$pdo->lastInsertId();
+
+                //save uploaded images and insert metadata into database
+                if (isset($_FILES["images"])) {
+
+                    $upload_dir = __DIR__ . "/../uploads/complaints/";
+
+                    foreach ($_FILES["images"]["error"] as $i => $error) {
+
+                        //skip empty file inputs
+                        if ($error === UPLOAD_ERR_NO_FILE) {
+                            continue;
+                        }
+
+                        if ($error !== UPLOAD_ERR_OK) {
+                            throw new RuntimeException("Image upload failed.");
+                        }
+
+                        //create upload directory if it does not exist
+                        if (!is_dir($upload_dir)) {
+                            if (!mkdir($upload_dir, 0755, true) &&
+                                !is_dir($upload_dir)) {
+                                throw new RuntimeException(
+                                    "Unable to create upload directory."
+                                );
+                            }
+                        }
+
+                        //retrieve validated image information
+                        $tmp_name = $_FILES["images"]["tmp_name"][$i];
+                        $file_size = $_FILES["images"]["size"][$i];
+                        $mime_type = $finfo->file($tmp_name);
+
+                        //generate a unique filename
+                        $extension = $mime_type === "image/jpeg"
+                            ? ".jpg" : ".png";
+
+                        $file_name = bin2hex(random_bytes(16)) . $extension;
+
+                        $destination = $upload_dir . $file_name;
+                        $file_path = "uploads/complaints/" . $file_name;
+
+                        //move image into permanent storage
+                        if (!move_uploaded_file($tmp_name, $destination)) {
+                            throw new RuntimeException(
+                                "Unable to save uploaded image."
+                            );
+                        }
+
+                        //record saved file for potential cleanup
+                        $saved_files[] = $destination;
+
+                        //insert image metadata into database
+                        $stmt = $pdo->prepare(
+                            "INSERT INTO complaint_images (
+                                Image_complaint_ID,
+                                Image_file_name,
+                                Image_file_path,
+                                Image_mime_type,
+                                Image_file_size
+                            ) VALUES (?, ?, ?, ?, ?)"
+                        );
+
+                        $stmt->execute([
+                            $complaint_id,
+                            $file_name,
+                            $file_path,
+                            $mime_type,
+                            $file_size
+                        ]);
+                    }
+                }
+
+                //insert initial complaint history
+                $stmt = $pdo->prepare(
+                    "INSERT INTO complaint_updates (
+                        Update_complaint_ID,
+                        Update_updated_by,
+                        Update_status_ID,
+                        Update_priority_ID,
+                        Update_remarks
+                    ) VALUES (?, ?, ?, ?, ?)"
+                );
+
+                $stmt->execute([
+                    $complaint_id,
+                    $student_id,
+                    $pending_id,
+                    (int)$priority_id,
+                    "Complaint submitted."
+                ]);
+
+                //commit transaction
+                $pdo->commit();
+
+                //store submission confirmation
+                $_SESSION["success_message"] = "Complaint submitted successfully!";
+
+                //redirect student
+                redirect("/student/my_complaints.php");
+
+            } catch (Throwable $e) {
+                //rollback incomplete database operations
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+
+                //remove physically saved images
+                foreach ($saved_files as $saved_file) {
+                    if (is_file($saved_file)) {
+                        if (!unlink($saved_file)) {
+                            error_log("Unable to remove file: " . $saved_file);
+                        }
+                    }
+                }
+
+                //log error for debugging
+                error_log("Complaint submission failed: " . $e->getMessage());
+
+                //display safe error message
+                $errors[] = "Unable to submit complaint. Please try again later.";
+            }
         }
     }
 
     //integrate styling and layout
     $pageTitle = "Submit Complaint";
     $layoutRole = "student";
+    $baseUrl = BASE_URL;
 
     require_once __DIR__ . "/../includes/header.php";
 ?>
@@ -142,13 +347,7 @@
                 in your residential college.
             </p>
 
-            <div class="alert alert-warning mb-4">
-                <strong>Development preview</strong><br>
-                Form validation is available. Complaints are
-                not yet saved to the database.
-            </div>
-
-            <!--display validation errors and success message-->
+<!--display validation errors and success message-->
             <?php if (!empty($errors)): ?>
                 <div class="alert alert-danger">
                     <?php foreach ($errors as $error): ?>
@@ -157,15 +356,10 @@
                 </div>
             <?php endif; ?>
 
-            <?php if ($validation_successful): ?>
-                <div class="alert alert-success">
-                    Complaint submitted successfully!
-                </div>
-            <?php endif; ?>
-
-            <form method="POST"
+<form method="POST"
                 enctype="multipart/form-data"
-                class="complaint-form">
+                class="complaint-form" id="createComplaintForm">
+                <?= csrf_field() ?>
 
                 <!-- Complaint Information -->
                 <section class="complaint-form-card">
@@ -184,6 +378,7 @@
                             class="form-control"
                             id="complaint_title"
                             name="complaint_title"
+                            value="<?= e($complaint_title ?? "") ?>"
                             placeholder="E.g.: Ceiling fan not working"
                             maxlength="100"
                             required>
@@ -200,10 +395,9 @@
                                 required>
 
                             <option value="">Select complaint category</option>
-                            <option value="1">Electrical</option>
-                            <option value="2">Plumbing</option>
-                            <option value="3">Furniture</option>
-
+                            <?php foreach ($categories as $row): ?>
+                                <option value="<?= (int)$row['Category_ID'] ?>" <?= ($complaint_category ?? "") === (string)$row['Category_ID'] ? "selected" : "" ?>><?= e($row['Category_name']) ?></option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
 
@@ -229,17 +423,9 @@
                                 required>
 
                             <option value="">Select residential college</option>
-                            <option value="1">Kolej Allamanda</option>
-                            <option value="2">Kolej Bunga Raya</option>
-                            <option value="3">Kolej Cempaka</option>
-                            <option value="4">Kolej Dahlia</option>
-                            <option value="5">Kolej Kasturi</option>
-                            <option value="6">Kolej Kenanga</option>
-                            <option value="7">Kolej Rafflesia</option>
-                            <option value="8">Kolej Sakura</option>
-                            <option value="9">Kolej Seroja</option>
-                            <option value="10">Kolej Tun Ahmad Zaidi (TAZ)</option>
-
+                            <?php foreach ($kolejs as $row): ?>
+                                <option value="<?= (int)$row['Kolej_ID'] ?>" <?= ($kolej ?? "") === (string)$row['Kolej_ID'] ? "selected" : "" ?>><?= e($row['Kolej_name']) ?></option>
+                            <?php endforeach; ?>
                         </select>
 
                     </div>
@@ -255,7 +441,7 @@
                                     type="radio"
                                     id="location_type1"
                                     name="location_type"
-                                    value="Room"
+                                    value="Room" <?= ($location_type ?? "") === "Room" ? "checked" : "" ?>
                                     required>
 
                                 <label class="form-check-label"
@@ -269,7 +455,7 @@
                                     type="radio"
                                     id="location_type2"
                                     name="location_type"
-                                    value="Common Area">
+                                    value="Common Area" <?= ($location_type ?? "") === "Common Area" ? "checked" : "" ?>>
 
                                 <label class="form-check-label"
                                     for="location_type2">
@@ -290,6 +476,7 @@
                             class="form-control"
                             id="location_details"
                             name="location_details"
+                            value="<?= e($location_details ?? "") ?>"
                             placeholder="E.g.: K4/B/1/1A"
                             maxlength="255"
                             required>
@@ -317,7 +504,7 @@
                                 name="complaint_description"
                                 placeholder="Describe the maintenance issue in detail..."
                                 rows="5"
-                                required></textarea>
+                                required><?= e($complaint_description ?? "") ?></textarea>
 
                     </div>
 
@@ -327,43 +514,16 @@
 
                         <div class="complaint-priority-options">
 
-                            <label class="complaint-priority-option priority-low">
-
-                                <input class="form-check-input"
-                                    type="radio"
-                                    id="priority1"
-                                    name="priority_id"
-                                    value="1"
-                                    required>
-
-                                Low
-
-                            </label>
-
-                            <label class="complaint-priority-option priority-medium">
-
-                                <input class="form-check-input"
-                                    type="radio"
-                                    id="priority2"
-                                    name="priority_id"
-                                    value="2">
-
-                                Medium
-
-                            </label>
-
-                            <label class="complaint-priority-option priority-high">
-
-                                <input class="form-check-input"
-                                    type="radio"
-                                    id="priority3"
-                                    name="priority_id"
-                                    value="3">
-
-                                High
-
-                            </label>
-
+                            <?php foreach ($priorities as $priority): ?>
+                                <?php $level = strtolower($priority['Priority_level']); ?>
+                                <label class="complaint-priority-option priority-<?= e($level) ?>">
+                                    <input class="form-check-input" type="radio" name="priority_id"
+                                        id="priority_<?= (int)$priority['Priority_ID'] ?>"
+                                        value="<?= (int)$priority['Priority_ID'] ?>"
+                                        <?= ($priority_id ?? "") === (string)$priority['Priority_ID'] ? "checked" : "" ?> required>
+                                    <?= e($priority['Priority_level']) ?>
+                                </label>
+                            <?php endforeach; ?>
                         </div>
 
                     </fieldset>
@@ -414,6 +574,45 @@
             </form>
         </main>
     </div>
+
+<script>
+(() => {
+    const form = document.getElementById('createComplaintForm');
+    const messages = {
+        complaint_title: 'Enter a complaint title.', complaint_category: 'Select a category.',
+        kolej: 'Select a residential college.', location_type: 'Select a location type.',
+        location_details: 'Enter location details.', complaint_description: 'Enter a description.',
+        priority_id: 'Select a priority.'
+    };
+    function feedback(field) {
+        if (!messages[field.name]) return;
+        const group = Array.from(form.elements).filter(el => el.name === field.name);
+        const invalid = group.some(el => !el.validity.valid);
+        const id = 'create-feedback-' + field.name;
+        let message = document.getElementById(id);
+        if (!message && invalid) {
+            message = document.createElement('div');
+            message.id = id;
+            message.className = 'text-danger small mt-2';
+            message.setAttribute('role', 'alert');
+            const anchor = field.type === 'radio' ? field.closest('fieldset') : field;
+            anchor.insertAdjacentElement('afterend', message);
+        }
+        if (message) {
+            message.hidden = !invalid;
+            message.textContent = invalid ? (field.validity.valueMissing ? messages[field.name] : field.validationMessage) : '';
+        }
+        group.forEach(el => {
+            el.setAttribute('aria-invalid', String(invalid));
+            if (message) el.setAttribute('aria-describedby', id);
+        });
+    }
+    form.addEventListener('invalid', event => feedback(event.target), true);
+    ['input', 'change'].forEach(type => form.addEventListener(type, event => {
+        if (document.getElementById('create-feedback-' + event.target.name)) feedback(event.target);
+    }));
+})();
+</script>
 
 <!--integrate footer-->
 <?php require_once __DIR__ . "/../includes/footer.php"; ?>

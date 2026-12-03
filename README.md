@@ -21,20 +21,20 @@ A Web-Based Residential College Maintenance Reporting and Tracking System.
 
 ## Team Responsibilities
 
-- Member 1: Database
-- Member 2: Authentication
-- Member 3: Student functions
-- Member 4: Admin functions
-- Member 5: Frontend, integration, testing and deployment
+- Kadro: Database
+- Ashley: Authentication
+- Natasha: Student functions
+- Nickson: Admin functions
+- Laurel: Frontend, integration, testing and deployment
 
 ## Development Branches
 
 - main: Integrated system
-- database: Member 1
-- auth: Member 2
-- student: Member 3
-- admin: Member 4
-- frontend: Member 5
+- database: Kadro
+- auth: Ashley
+- student: Natasha
+- admin: Nickson
+- frontend: Laurel
 
 ## Local Setup
 

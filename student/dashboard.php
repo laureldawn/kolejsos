@@ -1,29 +1,88 @@
 <?php
-$errors = [];
+    //authentication
+    require_once __DIR__ . "/../includes/auth.php";
+    require_role("Student");
 
-// Authentication and database connection.
+    $student = current_user();
+    $student_id = $student['id'];
 
-// Retrieve and validate student ID.
-// Retrieve student details from database.
+    $errors = [];
 
-// Temporary sample data.
-$complaint_summary = [
-    'total' => 1,
-    'pending' => 1,
-    'in_progress' => 0,
-    'resolved' => 0,
-    'withdrawn' => 0
-];
+    $complaint_summary = [
+        'total' => 0,
+        'pending' => 0,
+        'in_progress' => 0,
+        'resolved' => 0,
+        'withdrawn' => 0
+    ];
 
-// Retrieve recent complaints from database.
-// Sort complaints by submission date in descending order.
-// Display feedback when no complaints are found.
+    $recent_complaints = [];
 
-// Dashboard presentation.
-$pageTitle = "Dashboard";
-$layoutRole = "student";
+    //retrieve complaint counts grouped by status
+    $stmt = $pdo->prepare(
+        "SELECT
+            s.Status_name,
+            COUNT(*) AS complaint_count
+        FROM complaints c
+        INNER JOIN statuses s
+            ON c.Complaint_status_ID = s.Status_ID
+        WHERE c.Complaint_user_ID = ?
+        GROUP BY s.Status_name"
+    );
 
-require_once __DIR__ . "/../includes/header.php";
+    $stmt->execute([$student_id]);
+
+    $summary_rows = $stmt->fetchAll();
+
+    //map database status names to summary array keys
+    $status_map = [
+        'Pending' => 'pending',
+        'In Progress' => 'in_progress',
+        'Resolved' => 'resolved',
+        'Withdrawn' => 'withdrawn'
+    ];
+
+    //populate complaint summary
+    foreach ($summary_rows as $row) {
+
+        $status = $row['Status_name'];
+        $count = (int)$row['complaint_count'];
+
+        $complaint_summary['total'] += $count;
+
+        if (isset($status_map[$status])) {
+
+            $key = $status_map[$status];
+
+            $complaint_summary[$key] = $count;
+        }
+    }
+
+    //retrieve five most recent complaints
+    $stmt = $pdo->prepare(
+        "SELECT
+            c.Complaint_ID,
+            c.Complaint_title,
+            s.Status_name
+        FROM complaints c
+        INNER JOIN statuses s
+            ON c.Complaint_status_ID = s.Status_ID
+        WHERE c.Complaint_user_ID = ?
+        ORDER BY c.Complaint_submitted_at DESC,
+                c.Complaint_ID DESC
+        LIMIT 5"
+    );
+
+    $stmt->execute([$student_id]);
+
+    $recent_complaints = $stmt->fetchAll();
+
+    //integrate styling and layout
+    $pageTitle = "Dashboard";
+    $layoutRole = "student";
+    $baseUrl = BASE_URL;
+
+    require_once __DIR__ . "/../includes/header.php";
 ?>
 
 <div class="dashboard-layout">
@@ -33,12 +92,6 @@ require_once __DIR__ . "/../includes/header.php";
     <main class="dashboard-content">
 
         <h1 class="dashboard-title">Dashboard</h1>
-
-        <!-- Temporary development notice -->
-        <div class="alert alert-warning mb-4">
-            <strong>Development preview</strong><br>
-            This dashboard currently displays sample data.
-        </div>
 
         <!-- Display validation errors -->
         <?php if (!empty($errors)): ?>
@@ -52,7 +105,7 @@ require_once __DIR__ . "/../includes/header.php";
         <!-- Welcome banner -->
         <div class="student-welcome-panel mb-4">
 
-            <h2>Welcome!</h2>
+            <h2>Welcome, <?= e($student['name']) ?>!</h2>
 
             <p>
                 Report maintenance issues and track
@@ -137,32 +190,43 @@ require_once __DIR__ . "/../includes/header.php";
 
                         <tbody>
 
-                            <!-- Temporary sample complaint -->
-                            <tr>
-                                <td>Ceiling fan not working</td>
-
-                                <td>
-                                    <span class="student-status-pending">
-                                        Pending
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <div class="d-flex flex-wrap gap-2">
-
-                                        <a href="complaint_details.php?id=1"
-                                           class="btn btn-sm btn-outline-primary">
-                                            View
-                                        </a>
-
-                                        <a href="edit_complaint.php?id=1"
-                                           class="btn btn-sm btn-outline-secondary">
-                                            Edit
-                                        </a>
-
-                                    </div>
-                                </td>
-                            </tr>
+                            <?php if (empty($recent_complaints)): ?>
+                                <tr>
+                                    <td colspan="3" class="text-center py-4">
+                                        You have not submitted any complaints yet.
+                                    </td>
+                                </tr>
+                            <?php else: ?>
+                                <?php foreach ($recent_complaints as $complaint): ?>
+                                    <tr>
+                                        <td><?= e($complaint['Complaint_title']) ?></td>
+                                        <td>
+                                            <?php
+                                            $statusClasses = [
+                                                'Pending' => 'student-status-pending',
+                                                'In Progress' => 'status-badge status-in-progress',
+                                                'Resolved' => 'status-badge status-resolved',
+                                                'Withdrawn' => 'status-badge status-withdrawn'
+                                            ];
+                                            $statusClass = $statusClasses[$complaint['Status_name']] ?? 'status-badge';
+                                            ?>
+                                            <span class="<?= e($statusClass) ?>">
+                                                <?= e($complaint['Status_name']) ?>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <a href="complaint_details.php?id=<?= (int)$complaint['Complaint_ID'] ?>"
+                                                   class="btn btn-sm btn-outline-primary">View</a>
+                                                <?php if ($complaint['Status_name'] === 'Pending'): ?>
+                                                    <a href="edit_complaint.php?id=<?= (int)$complaint['Complaint_ID'] ?>"
+                                                       class="btn btn-sm btn-outline-secondary">Edit</a>
+                                                <?php endif; ?>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
 
                         </tbody>
 
