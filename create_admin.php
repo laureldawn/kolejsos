@@ -17,7 +17,7 @@ if (($argv[1] ?? '') === '--hash-only') {
 }
 if ($argc < 4) { exit("Usage: php create_admin.php \"Full Name\" email password\n"); }
 
-require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/config/database.php';
 [$script, $name, $email, $pass] = $argv;
 
 if (strlen($pass) < 8) { exit("Password must be at least 8 characters.\n"); }
