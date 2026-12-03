@@ -180,6 +180,28 @@
         $complaint_description = getPostValue("complaint_description");
         $priority_id = getPostValue("priority_id");
 
+        //retrieve images selected for removal
+        $remove_images = $_POST["remove_images"] ?? [];
+
+        //extract valid image IDs belonging to the complaint
+        $valid_image_ids = array_map(
+            'strval', array_column($images, 'Image_ID')
+        );
+
+        //validate selected images
+        if (!is_array($remove_images)) {
+            $errors[] = "Invalid image selection.";
+        } else {
+            foreach ($remove_images as $image_id) {
+                if (!is_string($image_id) ||
+                    !in_array($image_id, $valid_image_ids, true)) {
+
+                    $errors[] = "Invalid image selected for removal.";
+                    break;
+                }
+            }
+        }
+
         //validate required fields
         if ($complaint_title === "") {
             $errors[] = "Complaint title is required.";
@@ -273,6 +295,7 @@
         if (empty($errors)) {
 
             $saved_files = [];
+            $files_to_delete = [];
 
             try {
 
@@ -338,6 +361,49 @@
                     $student_id,
                     $pending_id
                 ]);
+
+                //remove selected supporting image records
+                foreach (array_unique($remove_images) as $image_id) {
+
+                    //retrieve image and recheck complaint association
+                    $stmt = $pdo->prepare(
+                        "SELECT Image_file_name
+                        FROM complaint_images
+                        WHERE Image_ID = ?
+                            AND Image_complaint_ID = ?
+                        FOR UPDATE"
+                    );
+
+                    $stmt->execute([
+                        (int)$image_id,
+                        $complaint_id
+                    ]);
+
+                    $image_to_remove = $stmt->fetch();
+
+                    if (!$image_to_remove) {
+                        throw new RuntimeException(
+                            "Image not found or access denied."
+                        );
+                    }
+
+                    //delete image metadata from database
+                    $stmt = $pdo->prepare(
+                        "DELETE FROM complaint_images
+                        WHERE Image_ID = ?
+                            AND Image_complaint_ID = ?"
+                    );
+
+                    $stmt->execute([
+                        (int)$image_id,
+                        $complaint_id
+                    ]);
+
+                    //track physical file for deletion after commit
+                    $files_to_delete[] =
+                        __DIR__ . "/../uploads/complaints/" .
+                        basename($image_to_remove['Image_file_name']);
+                }
 
                 //save additional supporting images
                 if (isset($_FILES["images"])) {
@@ -469,6 +535,19 @@
 
                 //redirect after successful modification
                 if (empty($errors)) {
+
+                    //remove physical files after successful commit
+                    foreach ($files_to_delete as $file_to_delete) {
+
+                        if (is_file($file_to_delete)) {
+
+                            if (!unlink($file_to_delete)) {
+                                error_log(
+                                    "Unable to remove file: " . $file_to_delete
+                                );
+                            }
+                        }
+                    }
 
                     $_SESSION["success_message"] =
                         "Complaint updated successfully!";
@@ -607,7 +686,21 @@
 
                     <?php foreach ($images as $image): ?>
 
-                        <img src="<?= e($baseUrl . '/' . $image['Image_file_path']) ?>" alt="Existing supporting evidence" width="200">
+                        <div>
+                            <img src="<?= e($baseUrl . '/' . $image['Image_file_path']) ?>"
+                                alt="Existing supporting evidence" width="200">
+
+                            <br>
+
+                            <input type="checkbox"
+                                id="remove_image_<?= (int)$image['Image_ID'] ?>"
+                                name="remove_images[]"
+                                value="<?= (int)$image['Image_ID'] ?>">
+
+                            <label for="remove_image_<?= (int)$image['Image_ID'] ?>">
+                                Remove image
+                            </label>
+                        </div>
 
                     <?php endforeach; ?>
 
@@ -619,7 +712,7 @@
 
                 <input type="file" id="images" name="images[]" accept="image/jpeg, image/png" multiple>
 
-                <p>Existing supporting images will be retained.</p>
+                <p>Selected images will be removed when you save your changes.</p>
 
                 <hr>
 

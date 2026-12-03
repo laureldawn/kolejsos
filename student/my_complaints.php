@@ -321,12 +321,15 @@
                                         Edit
                                     </a>
 
-                                    <form method = "POST" action = "withdraw_complaint.php" style = "display: inline;"
-                                        onsubmit="return confirm('Are you sure you want to withdraw this complaint? Once withdrawn, you will not be able to edit or reverse this action.');"
+                                    <form method="POST" action="withdraw_complaint.php"
+                                        style="display: inline;"
+                                        onsubmit="return confirm('Are you sure you want to withdraw this complaint? Once withdrawn, you will not be able to edit it or reverse this action.');">
 
                                         <?= csrf_field() ?>
 
-                                        <input type="hidden" name="complaint_id" value="<?=  (int)$complaint['Complaint_ID'] ?>">
+                                        <input type="hidden" name="complaint_id"
+                                            value="<?= (int)$complaint['Complaint_ID'] ?>">
+
                                         <button type="submit">Withdraw</button>
 
                                     </form>
