@@ -1,109 +1,74 @@
 <?php
-// handlers/admin_update_complaint.php - Admin changes a complaint's status/priority.
-// INPUT (POST): csrf_token, complaint_id, status_id, priority_id, remarks (optional)
-// VALIDATION: admin session; POST + CSRF; IDs are integers; status must be Pending / In Progress /
-//             Resolved (admins cannot set Withdrawn); priority must exist; complaint must exist and
-//             not be Withdrawn; something must change or a remark must be given; remarks <= 1000 chars.
-// TABLES AFFECTED: complaints (UPDATE status + priority), complaint_updates (INSERT history row).
-// AFTER: redirects back to the complaint details page with a success/error message.
-require_once __DIR__ . '/../includes/admin_auth.php';
-
-$id = (int)($_POST['complaint_id'] ?? 0);
-$back = $baseUrl . '/admin/complaint_details.php?id=' . $id;
-
+// Input: POST complaint_id, status_id, priority_id, remarks and CSRF token.
+// Tables: complaints (UPDATE), complaint_updates (INSERT), statuses and priorities (validation).
+// Response: redirect to complaint details with a session message; invalid requests are rejected.
+require_once __DIR__ . '/../includes/auth.php';
+require_role('Admin');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ' . $baseUrl . '/admin/complaints.php');
-    exit;
+    http_response_code(405);
+    header('Allow: POST');
+    exit('Method not allowed.');
 }
-if (!admin_csrf_valid()) {
-    admin_flash('error', 'Security check failed. Please try again.');
-    header('Location: ' . $back);
-    exit;
+if (!is_string($_POST['csrf'] ?? null) || empty($_SESSION['csrf'])) {
+    http_response_code(403);
+    exit('Invalid or expired form.');
 }
-
-$statusId   = (int)($_POST['status_id'] ?? 0);
-$priorityId = (int)($_POST['priority_id'] ?? 0);
-$remarks    = trim($_POST['remarks'] ?? '');
-
-if ($id <= 0 || mb_strlen($remarks) > 1000) {
-    admin_flash('error', 'Invalid input. Remarks can be at most 1000 characters.');
-    header('Location: ' . $back);
-    exit;
+csrf_check();
+$options = ['options' => ['min_range' => 1]];
+$id = filter_var($_POST['complaint_id'] ?? '', FILTER_VALIDATE_INT, $options);
+$statusId = filter_var($_POST['status_id'] ?? '', FILTER_VALIDATE_INT, $options);
+$priorityId = filter_var($_POST['priority_id'] ?? '', FILTER_VALIDATE_INT, $options);
+$rawRemarks = $_POST['remarks'] ?? '';
+if (!$id) {
+    http_response_code(400);
+    exit('Invalid complaint ID.');
 }
-
+$back = '/admin/complaint_details.php?id=' . $id;
+if (!$statusId || !$priorityId || !is_string($rawRemarks) || mb_strlen(trim($rawRemarks)) > 1000) {
+    $_SESSION['error_message'] = 'Invalid input. Choose a status and priority; remarks must be at most 1000 characters.';
+    redirect($back);
+}
+$remarks = trim($rawRemarks);
+$adminId = current_user()['id'];
 try {
-    // Status must be one admins are allowed to set; priority must exist.
-    $stmt = $conn->prepare("SELECT 1 FROM statuses WHERE Status_ID = ? AND Status_name IN ('Pending','In Progress','Resolved')");
-    $stmt->bind_param('i', $statusId);
-    $stmt->execute();
-    $statusOk = (bool)$stmt->get_result()->fetch_row();
-    $stmt->close();
-
-    $stmt = $conn->prepare('SELECT 1 FROM complaint_priorities WHERE Priority_ID = ?');
-    $stmt->bind_param('i', $priorityId);
-    $stmt->execute();
-    $priorityOk = (bool)$stmt->get_result()->fetch_row();
-    $stmt->close();
-
+    $pdo->beginTransaction();
+    $stmt = $pdo->prepare("SELECT 1 FROM statuses WHERE Status_ID = ? AND Status_name IN ('Pending','In Progress','Resolved')");
+    $stmt->execute([$statusId]);
+    $statusOk = (bool)$stmt->fetchColumn();
+    $stmt->closeCursor();
+    $stmt = $pdo->prepare('SELECT 1 FROM complaint_priorities WHERE Priority_ID = ?');
+    $stmt->execute([$priorityId]);
+    $priorityOk = (bool)$stmt->fetchColumn();
+    $stmt->closeCursor();
     if (!$statusOk || !$priorityOk) {
-        admin_flash('error', 'Please choose a valid status and priority.');
-        header('Location: ' . $back);
-        exit;
+        $pdo->rollBack();
+        $_SESSION['error_message'] = 'Please choose a valid status and priority.';
+        redirect($back);
     }
-
-    // Transaction: the complaint and its history row are saved together or not at all.
-    $conn->begin_transaction();
-
-    $stmt = $conn->prepare(
-        'SELECT c.Complaint_status_ID, c.Complaint_priority_ID, s.Status_name
-         FROM complaints c JOIN statuses s ON s.Status_ID = c.Complaint_status_ID
-         WHERE c.Complaint_ID = ? FOR UPDATE'
-    );
-    $stmt->bind_param('i', $id);
-    $stmt->execute();
-    $current = $stmt->get_result()->fetch_assoc();
-    $stmt->close();
-
+    // Lock the complaint so the current status is checked before writing.
+    $stmt = $pdo->prepare('SELECT c.Complaint_status_ID, c.Complaint_priority_ID, s.Status_name FROM complaints c JOIN statuses s ON s.Status_ID = c.Complaint_status_ID WHERE c.Complaint_ID = ? FOR UPDATE');
+    $stmt->execute([$id]);
+    $current = $stmt->fetch(PDO::FETCH_ASSOC);
+    $stmt->closeCursor();
     if (!$current) {
-        $conn->rollback();
-        admin_flash('error', 'Complaint not found.');
-        header('Location: ' . $baseUrl . '/admin/complaints.php');
-        exit;
+        $pdo->rollBack();
+        http_response_code(404);
+        exit('Complaint not found.');
     }
-    if ($current['Status_name'] === 'Withdrawn') {
-        $conn->rollback();
-        admin_flash('error', 'A withdrawn complaint cannot be updated.');
-        header('Location: ' . $back);
-        exit;
+    if ($current['Status_name'] === 'Withdrawn' || ((int)$current['Complaint_status_ID'] === $statusId && (int)$current['Complaint_priority_ID'] === $priorityId && $remarks === '')) {
+        $pdo->rollBack();
+        $_SESSION['error_message'] = $current['Status_name'] === 'Withdrawn' ? 'A withdrawn complaint cannot be updated.' : 'Nothing to update: change the status or priority, or add a remark.';
+        redirect($back);
     }
-    if ((int)$current['Complaint_status_ID'] === $statusId
-        && (int)$current['Complaint_priority_ID'] === $priorityId && $remarks === '') {
-        $conn->rollback();
-        admin_flash('error', 'Nothing to update: change the status or priority, or add a remark.');
-        header('Location: ' . $back);
-        exit;
-    }
-
-    $stmt = $conn->prepare('UPDATE complaints SET Complaint_status_ID = ?, Complaint_priority_ID = ? WHERE Complaint_ID = ?');
-    $stmt->bind_param('iii', $statusId, $priorityId, $id);
-    $stmt->execute();
-    $stmt->close();
-
-    $remarkValue = ($remarks === '') ? null : $remarks;
-    $stmt = $conn->prepare(
-        'INSERT INTO complaint_updates (Update_complaint_ID, Update_updated_by, Update_status_ID, Update_priority_ID, Update_remarks)
-         VALUES (?, ?, ?, ?, ?)'
-    );
-    $stmt->bind_param('iiiis', $id, $adminId, $statusId, $priorityId, $remarkValue);
-    $stmt->execute();
-    $stmt->close();
-
-    $conn->commit();
-    admin_flash('success', 'Complaint updated.');
-} catch (mysqli_sql_exception $e) {
-    $conn->rollback();
-    error_log('admin_update_complaint: ' . $e->getMessage());
-    admin_flash('error', 'Could not save the update. Please try again.');
+    $stmt = $pdo->prepare('UPDATE complaints SET Complaint_status_ID = ?, Complaint_priority_ID = ?, Complaint_updated_at = CURRENT_TIMESTAMP WHERE Complaint_ID = ?');
+    $stmt->execute([$statusId, $priorityId, $id]);
+    $stmt = $pdo->prepare('INSERT INTO complaint_updates (Update_complaint_ID, Update_updated_by, Update_status_ID, Update_priority_ID, Update_remarks) VALUES (?, ?, ?, ?, ?)');
+    $stmt->execute([$id, $adminId, $statusId, $priorityId, $remarks === '' ? null : $remarks]);
+    $pdo->commit();
+    $_SESSION['success_message'] = 'Complaint updated.';
+} catch (Throwable $ex) {
+    if ($pdo->inTransaction()) { $pdo->rollBack(); }
+    error_log('admin_update_complaint: ' . $ex->getMessage());
+    $_SESSION['error_message'] = 'Could not save the update. Please try again.';
 }
-header('Location: ' . $back);
-exit;
+redirect($back);

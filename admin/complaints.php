@@ -2,38 +2,40 @@
 // admin/complaints.php - All complaints with search, filters and pagination.
 // Input (GET): q, status, category, kolej, priority, page  (all optional)
 // Reads: complaints, users, kolejs, categories, statuses, complaint_priorities.
-require_once __DIR__ . '/../includes/admin_auth.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_role('Admin');
+$baseUrl = BASE_URL;
 
 // Dropdown data for the filter form
-$statuses   = $conn->query('SELECT Status_ID, Status_name FROM statuses ORDER BY Status_ID')->fetch_all(MYSQLI_ASSOC);
-$categories = $conn->query('SELECT Category_ID, Category_name FROM categories ORDER BY Category_name')->fetch_all(MYSQLI_ASSOC);
-$kolejs     = $conn->query('SELECT Kolej_ID, Kolej_name FROM kolejs ORDER BY Kolej_name')->fetch_all(MYSQLI_ASSOC);
-$priorities = $conn->query('SELECT Priority_ID, Priority_level FROM complaint_priorities ORDER BY Priority_ID')->fetch_all(MYSQLI_ASSOC);
+$statuses   = $pdo->query('SELECT Status_ID, Status_name FROM statuses ORDER BY Status_ID')->fetchAll(PDO::FETCH_ASSOC);
+$categories = $pdo->query('SELECT Category_ID, Category_name FROM categories ORDER BY Category_name')->fetchAll(PDO::FETCH_ASSOC);
+$kolejs     = $pdo->query('SELECT Kolej_ID, Kolej_name FROM kolejs ORDER BY Kolej_name')->fetchAll(PDO::FETCH_ASSOC);
+$priorities = $pdo->query('SELECT Priority_ID, Priority_level FROM complaint_priorities ORDER BY Priority_ID')->fetchAll(PDO::FETCH_ASSOC);
 
 // Read filters. Status accepts an ID or a name (the dashboard cards link by name).
-$q        = trim($_GET['q'] ?? '');
-$status   = $_GET['status'] ?? '';
-$category = (int)($_GET['category'] ?? 0);
-$kolej    = (int)($_GET['kolej'] ?? 0);
-$priority = (int)($_GET['priority'] ?? 0);
+$q        = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+$q = mb_substr($q, 0, 200);
+$status   = (is_string($_GET['status'] ?? null) ? $_GET['status'] : '');
+$category = (int)((is_string($_GET['category'] ?? null) ? $_GET['category'] : 0));
+$kolej    = (int)((is_string($_GET['kolej'] ?? null) ? $_GET['kolej'] : 0));
+$priority = (int)((is_string($_GET['priority'] ?? null) ? $_GET['priority'] : 0));
 foreach ($statuses as $s) {
     if ($status === $s['Status_name']) { $status = (string)$s['Status_ID']; }
 }
 $status = (int)$status;
 
 // Build WHERE clause - values are always bound, never concatenated.
-$where = []; $params = []; $types = '';
+$where = []; $params = [];
 if ($q !== '') {
     $where[] = '(c.Complaint_title LIKE ? OR c.Complaint_description LIKE ? OR u.User_full_name LIKE ?
                  OR u.User_matric_no LIKE ? OR c.Complaint_location_detail LIKE ? OR c.Complaint_ID = ?)';
     $like = '%' . $q . '%';
     array_push($params, $like, $like, $like, $like, $like, ctype_digit($q) ? (int)$q : 0);
-    $types .= 'sssssi';
 }
 $filters = [['c.Complaint_status_ID', $status], ['c.Complaint_category_ID', $category],
             ['c.Complaint_kolej_ID', $kolej], ['c.Complaint_priority_ID', $priority]];
 foreach ($filters as [$col, $val]) {
-    if ($val > 0) { $where[] = "$col = ?"; $params[] = $val; $types .= 'i'; }
+    if ($val > 0) { $where[] = "$col = ?"; $params[] = $val; }
 }
 $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
@@ -45,28 +47,26 @@ $from = 'FROM complaints c
          JOIN complaint_priorities p ON p.Priority_ID = c.Complaint_priority_ID';
 
 // Count for pagination
-$stmt = $conn->prepare("SELECT COUNT(*) $from $whereSql");
-if ($params) { $stmt->bind_param($types, ...$params); }
-$stmt->execute();
-$totalRows = (int)$stmt->get_result()->fetch_row()[0];
-$stmt->close();
+$stmt = $pdo->prepare("SELECT COUNT(*) $from $whereSql");
+$stmt->execute($params);
+$totalRows = (int)$stmt->fetchColumn();
+$stmt->closeCursor();
 
 $perPage = 10;
 $pages   = max(1, (int)ceil($totalRows / $perPage));
-$page    = min(max(1, (int)($_GET['page'] ?? 1)), $pages);
+$page    = min(max(1, (int)((is_string($_GET['page'] ?? null) ? $_GET['page'] : 1))), $pages);
 $offset  = ($page - 1) * $perPage;   // ints only, safe to place in SQL
 
-$stmt = $conn->prepare(
+$stmt = $pdo->prepare(
     "SELECT c.Complaint_ID, c.Complaint_title, c.Complaint_location_detail, c.Complaint_submitted_at,
             u.User_full_name, u.User_matric_no, k.Kolej_name, cat.Category_name, s.Status_name, p.Priority_level
      $from $whereSql
      ORDER BY c.Complaint_submitted_at DESC, c.Complaint_ID DESC
      LIMIT $perPage OFFSET $offset"
 );
-if ($params) { $stmt->bind_param($types, ...$params); }
-$stmt->execute();
-$rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-$stmt->close();
+$stmt->execute($params);
+$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$stmt->closeCursor();
 
 // Keep filters in the pagination links
 $qs = array_filter(['q' => $q, 'status' => $status ?: '', 'category' => $category ?: '',
@@ -74,23 +74,27 @@ $qs = array_filter(['q' => $q, 'status' => $status ?: '', 'category' => $categor
 
 function admin_select(string $name, string $label, array $opts, string $idKey, string $textKey, int $selected): void
 {
-    echo '<select name="' . $name . '" class="form-select form-select-sm"><option value="">' . admin_h($label) . '</option>';
+    echo '<select name="' . $name . '" class="form-select form-select-sm"><option value="">' . e($label) . '</option>';
     foreach ($opts as $o) {
         $sel = ((int)$o[$idKey] === $selected) ? ' selected' : '';
-        echo '<option value="' . (int)$o[$idKey] . '"' . $sel . '>' . admin_h($o[$textKey]) . '</option>';
+        echo '<option value="' . (int)$o[$idKey] . '"' . $sel . '>' . e($o[$textKey]) . '</option>';
     }
     echo '</select>';
 }
 
 $pageTitle = 'All Complaints';
-require __DIR__ . '/../includes/admin_layout_top.php';
+$layoutRole = 'admin';
+require __DIR__ . '/../includes/header.php';
 ?>
+<div class="dashboard-layout">
+    <?php require __DIR__ . '/../includes/admin_sidebar.php'; ?>
+    <main class="dashboard-content">
 <h1 class="h3 mb-3">All Complaints</h1>
 
 <form method="get" class="card card-body mb-3">
     <div class="row g-2">
         <div class="col-12 col-lg-4">
-            <input type="search" name="q" value="<?= admin_h($q) ?>" class="form-control form-control-sm"
+            <input type="search" name="q" value="<?= e($q) ?>" class="form-control form-control-sm"
                    placeholder="Search title, student, matric no, location or ID">
         </div>
         <div class="col-6 col-lg-2"><?php admin_select('status', 'All statuses', $statuses, 'Status_ID', 'Status_name', $status); ?></div>
@@ -113,13 +117,13 @@ require __DIR__ . '/../includes/admin_layout_top.php';
             <?php foreach ($rows as $r): ?>
                 <tr>
                     <td>#<?= (int)$r['Complaint_ID'] ?></td>
-                    <td><?= admin_h($r['Complaint_title']) ?><div class="small text-muted"><?= admin_h($r['Complaint_location_detail']) ?></div></td>
-                    <td><?= admin_h($r['User_full_name']) ?><div class="small text-muted"><?= admin_h($r['User_matric_no'] ?? '') ?></div></td>
-                    <td><?= admin_h($r['Kolej_name']) ?></td>
-                    <td><?= admin_h($r['Category_name']) ?></td>
-                    <td><?= admin_priority_badge($r['Priority_level']) ?></td>
-                    <td><?= admin_status_badge($r['Status_name']) ?></td>
-                    <td class="small"><?= admin_date($r['Complaint_submitted_at']) ?></td>
+                    <td><?= e($r['Complaint_title']) ?><div class="small text-muted"><?= e($r['Complaint_location_detail']) ?></div></td>
+                    <td><?= e($r['User_full_name']) ?><div class="small text-muted"><?= e($r['User_matric_no'] ?? '') ?></div></td>
+                    <td><?= e($r['Kolej_name']) ?></td>
+                    <td><?= e($r['Category_name']) ?></td>
+                    <td><?= e($r['Priority_level']) ?></td>
+                    <td><?= e($r['Status_name']) ?></td>
+                    <td class="small"><?= e($r['Complaint_submitted_at']) ?></td>
                     <td><a class="btn btn-outline-primary btn-sm" href="complaint_details.php?id=<?= (int)$r['Complaint_ID'] ?>">View</a></td>
                 </tr>
             <?php endforeach; ?>
@@ -134,10 +138,12 @@ require __DIR__ . '/../includes/admin_layout_top.php';
         <ul class="pagination pagination-sm justify-content-center">
             <?php for ($i = 1; $i <= $pages; $i++): ?>
                 <li class="page-item <?= $i === $page ? 'active' : '' ?>">
-                    <a class="page-link" href="?<?= admin_h(http_build_query($qs + ['page' => $i])) ?>"><?= $i ?></a>
+                    <a class="page-link" href="?<?= e(http_build_query($qs + ['page' => $i])) ?>"><?= $i ?></a>
                 </li>
             <?php endfor; ?>
         </ul>
     </nav>
 <?php endif; ?>
-<?php require __DIR__ . '/../includes/admin_layout_bottom.php'; ?>
+    </main>
+</div>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

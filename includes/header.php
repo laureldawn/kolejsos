@@ -4,10 +4,12 @@
 // Does not perform authentication or database operations.
 
 $pageTitle = $pageTitle ?? 'KolejSOS';
-$baseUrl = $baseUrl ?? '/kolejsos';
+$baseUrl = $baseUrl ?? (defined('BASE_URL') ? BASE_URL : '/kolejsos');
 $layoutRole = $layoutRole ?? 'guest';
 
 $baseUrl = rtrim($baseUrl, '/');
+$showLogout = in_array($layoutRole, ['student', 'admin'], true)
+    && function_exists('is_logged_in') && is_logged_in();
 
 $homePage = match ($layoutRole) {
     'student' => '/student/dashboard.php',
@@ -84,7 +86,7 @@ $homePage = match ($layoutRole) {
 
         <div class="<?= $layoutRole === 'guest' ? 'collapse navbar-collapse' : 'ms-auto' ?>" id="mainNavbar">
 
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3<?= $layoutRole !== 'guest' ? ' flex-row align-items-center gap-2' : '' ?>">
 
                 <?php if ($layoutRole === 'guest'): ?>
 
@@ -126,7 +128,7 @@ $homePage = match ($layoutRole) {
                 <?php else: ?>
 
                     <li class="nav-item">
-                        <span class="navbar-text text-white portal-label">
+                        <span class="navbar-text text-white portal-label d-none d-md-inline">
 
                             <i class="bi bi-person-circle me-2"></i>
 
@@ -135,6 +137,18 @@ $homePage = match ($layoutRole) {
 
                         </span>
                     </li>
+
+                    <?php if ($showLogout): ?>
+                        <li class="nav-item">
+                            <form method="post" action="<?= e($baseUrl . '/logout.php') ?>" class="m-0">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="btn btn-outline-light btn-sm" aria-label="Log out">
+                                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                    <span class="d-none d-sm-inline ms-1">Logout</span>
+                                </button>
+                            </form>
+                        </li>
+                    <?php endif; ?>
 
                 <?php endif; ?>
 
