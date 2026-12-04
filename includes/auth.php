@@ -99,8 +99,16 @@ function csrf_field(): string {
     return '<input type="hidden" name="csrf" value="' . csrf_token() . '">';
 }
 function csrf_check(): void {
-    $sent = $_POST['csrf'] ?? '';
-    if (!hash_equals($_SESSION['csrf'] ?? '', $sent)) {
+    $sent = $_POST['csrf'] ?? null;
+    $expected = $_SESSION['csrf'] ?? null;
+
+    if (
+        !is_string($sent) ||
+        !is_string($expected) ||
+        $sent === '' ||
+        $expected === '' ||
+        !hash_equals($expected, $sent)
+    ) {
         http_response_code(403);
         exit('Invalid or expired form. Please go back and try again.');
     }
