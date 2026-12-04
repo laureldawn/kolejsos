@@ -1,279 +1,175 @@
 // KolejSOS shared JavaScript
 
+/* =========================================
+   SHARED SIDEBAR
+   ========================================= */
+
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Locate filter elements.
-    const applyButton = document.getElementById("applyFilters");
-    const resetButton = document.getElementById("resetFilters");
-    const tableBody = document.getElementById("complaintTableBody");
-    const message = document.getElementById("filterMessage");
-
-    const search = document.getElementById("search");
-    const status = document.getElementById("statusFilter");
-    const category = document.getElementById("categoryFilter");
-    const college = document.getElementById("collegeFilter");
-    const priority = document.getElementById("priorityFilter");
-
-    if (!applyButton || !resetButton || !tableBody ||
-        !message || !search || !status ||
-        !category || !college || !priority) {
-
-        return;
-    }
-
-    // Fetch matching complaints from PHP.
-   async function loadComplaints() {
-
-    const params = new URLSearchParams({
-        search: search.value.trim(),
-        status: status.value,
-        category: category.value,
-        college: college.value,
-        priority: priority.value
-    });
-
-    const url =
-        "handlers/filter_complaints_preview.php?" +
-        params.toString();
-
-    // NEW: Store original button content.
-    const originalButtonContent = applyButton.innerHTML;
-
-    message.textContent = "Loading complaints...";
-    message.className = "small text-muted mt-2 mb-0";
-
-    applyButton.disabled = true;
-    resetButton.disabled = true;
-
-    // NEW: Display loading spinner.
-    applyButton.classList.add("btn-loading");
-
-    applyButton.innerHTML = `
-        <span class="spinner-border"
-              aria-hidden="true"></span>
-        Applying filters...
-    `;
-
-    try {
-
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Request failed.");
-        }
-
-        const data = await response.json();
-
-        if (!data.success ||
-            !Array.isArray(data.complaints)) {
-            throw new Error("Invalid response.");
-        }
-
-        renderComplaints(data.complaints);
-
-        message.textContent =
-            "Showing " + data.complaints.length +
-            " complaint(s).";
-
-    } catch (error) {
-
-        console.error("AJAX error:", error);
-
-        message.textContent =
-            "Unable to load complaints. Please try again.";
-
-        message.className =
-            "small text-danger mt-2 mb-0";
-
-    } finally {
-
-        applyButton.disabled = false;
-        resetButton.disabled = false;
-
-        // NEW: Restore original button appearance.
-        applyButton.classList.remove("btn-loading");
-        applyButton.innerHTML = originalButtonContent;
-
-    }
-}
-
-    // Create a table cell safely.
-    function addCell(row, value) {
-
-        const cell = document.createElement("td");
-
-        cell.textContent = value;
-
-        row.appendChild(cell);
-
-        return cell;
-    }
-
-    // Update the complaint table.
-    function renderComplaints(complaints) {
-
-        tableBody.replaceChildren();
-
-        // Handle empty results.
-        if (complaints.length === 0) {
-
-            const row = document.createElement("tr");
-            const cell = document.createElement("td");
-
-            cell.colSpan = 8;
-            cell.className = "text-center text-muted py-4";
-            cell.textContent = "No matching complaints found.";
-
-            row.appendChild(cell);
-            tableBody.appendChild(row);
-
-            return;
-        }
-
-        const statusClasses = {
-            "Pending": "status-pending",
-            "In Progress": "status-in-progress",
-            "Resolved": "status-resolved",
-            "Withdrawn": "status-withdrawn"
-        };
-
-        const priorityClasses = {
-            "Low": "priority-low",
-            "Medium": "priority-medium",
-            "High": "priority-high"
-        };
-
-        complaints.forEach(function (complaint) {
-
-            const row = document.createElement("tr");
-
-            addCell(row, "#" + complaint.id);
-            addCell(row, complaint.title);
-            addCell(row, complaint.student);
-            addCell(row, complaint.college);
-            addCell(row, complaint.category);
-
-            // Status badge.
-            const statusCell = document.createElement("td");
-            const statusBadge = document.createElement("span");
-
-            statusBadge.className =
-                "status-badge " +
-                (statusClasses[complaint.status] || "");
-
-            statusBadge.textContent = complaint.status;
-
-            statusCell.appendChild(statusBadge);
-            row.appendChild(statusCell);
-
-            // Priority badge.
-            const priorityCell = document.createElement("td");
-            const priorityBadge = document.createElement("span");
-
-            priorityBadge.className =
-                "priority-badge " +
-                (priorityClasses[complaint.priority] || "");
-
-            priorityBadge.textContent = complaint.priority;
-
-            priorityCell.appendChild(priorityBadge);
-            row.appendChild(priorityCell);
-
-            // Temporary View button.
-            const actionCell = document.createElement("td");
-            const viewButton = document.createElement("button");
-
-            viewButton.type = "button";
-            viewButton.className =
-                "btn btn-outline-primary btn-sm";
-
-            viewButton.textContent = "View";
-            viewButton.disabled = true;
-
-            actionCell.appendChild(viewButton);
-            row.appendChild(actionCell);
-
-            tableBody.appendChild(row);
-
-        });
-    }
-
-    // Apply selected filters.
-    applyButton.addEventListener("click", loadComplaints);
-
-    // Reset all filters.
-    resetButton.addEventListener("click", function () {
-
-        search.value = "";
-        status.value = "";
-        category.value = "";
-        college.value = "";
-        priority.value = "";
-
-        loadComplaints();
-
-    });
-
-});
-
-// Shared sidebar: independent of the AJAX filter initialization.
-document.addEventListener("DOMContentLoaded", function () {
     const toggle = document.getElementById("sidebarToggle");
     const sidebar = document.getElementById("portalSidebar");
+
     if (!toggle || !sidebar) return;
+
     const body = document.body;
     const mobile = window.matchMedia("(max-width: 767.98px)");
     const header = toggle.closest(".main-navbar");
+
     const backdrop = document.createElement("div");
+
     backdrop.className = "sidebar-backdrop";
     backdrop.setAttribute("aria-hidden", "true");
+
     body.appendChild(backdrop);
+
     let collapsed = false;
-    try { collapsed = localStorage.getItem("kolejsos-sidebar-collapsed") === "true"; } catch (error) { /* Storage may be unavailable. */ }
+
+    try {
+        collapsed =
+            localStorage.getItem("kolejsos-sidebar-collapsed") === "true";
+    } catch (error) {
+        // Storage may be unavailable.
+    }
+
     let open = false;
+
     function updateHeight() {
-        if (header) body.style.setProperty("--portal-header-height", header.getBoundingClientRect().height + "px");
-    }
-    function render() {
-        body.classList.toggle("sidebar-collapsed", !mobile.matches && collapsed);
-        body.classList.toggle("sidebar-open", mobile.matches && open);
-        sidebar.inert = mobile.matches && !open;
-        const expanded = mobile.matches ? open : !collapsed;
-        toggle.setAttribute("aria-expanded", String(expanded));
-        toggle.setAttribute("aria-label", expanded ? "Collapse sidebar" : "Expand sidebar");
-        updateHeight();
-    }
-    function closeMobile() { open = false; render(); toggle.focus(); }
-    toggle.addEventListener("click", function () {
-        if (mobile.matches) { open = !open; }
-        else {
-            collapsed = !collapsed;
-            try { localStorage.setItem("kolejsos-sidebar-collapsed", String(collapsed)); } catch (error) { /* Continue without persistence. */ }
+
+        if (header) {
+            body.style.setProperty(
+                "--portal-header-height",
+                header.getBoundingClientRect().height + "px"
+            );
         }
+
+    }
+
+    function render() {
+
+        body.classList.toggle(
+            "sidebar-collapsed",
+            !mobile.matches && collapsed
+        );
+
+        body.classList.toggle(
+            "sidebar-open",
+            mobile.matches && open
+        );
+
+        sidebar.inert = mobile.matches && !open;
+
+        const expanded = mobile.matches ? open : !collapsed;
+
+        toggle.setAttribute(
+            "aria-expanded",
+            String(expanded)
+        );
+
+        toggle.setAttribute(
+            "aria-label",
+            expanded ? "Collapse sidebar" : "Expand sidebar"
+        );
+
+        updateHeight();
+
+    }
+
+    function closeMobile() {
+
+        open = false;
+
         render();
+
+        toggle.focus();
+
+    }
+
+    toggle.addEventListener("click", function () {
+
+        if (mobile.matches) {
+
+            open = !open;
+
+        } else {
+
+            collapsed = !collapsed;
+
+            try {
+
+                localStorage.setItem(
+                    "kolejsos-sidebar-collapsed",
+                    String(collapsed)
+                );
+
+            } catch (error) {
+                // Continue without persistence.
+            }
+
+        }
+
+        render();
+
     });
+
     backdrop.addEventListener("click", closeMobile);
+
     document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && mobile.matches && open) closeMobile();
+
+        if (
+            event.key === "Escape" &&
+            mobile.matches &&
+            open
+        ) {
+            closeMobile();
+        }
+
     });
-    mobile.addEventListener("change", function () { open = false; render(); });
+
+    mobile.addEventListener("change", function () {
+
+        open = false;
+
+        render();
+
+    });
+
     window.addEventListener("resize", updateHeight);
-    if (header && typeof ResizeObserver !== "undefined") new ResizeObserver(updateHeight).observe(header);
+
+    if (
+        header &&
+        typeof ResizeObserver !== "undefined"
+    ) {
+
+        new ResizeObserver(updateHeight).observe(header);
+
+    }
+
     body.classList.add("sidebar-ready");
+
     toggle.hidden = false;
+
     render();
+
 });
 
-/* ==============================
+
+/* =========================================
    REUSABLE CONFIRMATION MODAL
-============================== */
+   ========================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const modal = document.getElementById("confirmationModal");
-    const title = document.getElementById("confirmationTitle");
-    const message = document.getElementById("confirmationMessage");
-    const confirmButton = document.getElementById("confirmationButton");
+    const modal =
+        document.getElementById("confirmationModal");
+
+    const title =
+        document.getElementById("confirmationTitle");
+
+    const message =
+        document.getElementById("confirmationMessage");
+
+    const confirmButton =
+        document.getElementById("confirmationButton");
 
     if (!modal || !title || !message || !confirmButton) {
         return;
@@ -284,29 +180,35 @@ document.addEventListener("DOMContentLoaded", function () {
         const trigger = event.relatedTarget;
 
         title.textContent =
-            trigger?.dataset.confirmTitle || "Confirm action";
+            trigger?.dataset.confirmTitle ||
+            "Confirm action";
 
         message.textContent =
             trigger?.dataset.confirmMessage ||
             "Are you sure you want to continue?";
 
         confirmButton.textContent =
-            trigger?.dataset.confirmButton || "Confirm";
+            trigger?.dataset.confirmButton ||
+            "Confirm";
 
     });
 
-    // Preview only: dismiss the modal without changing any data.
+    // Dismiss the reusable modal without changing any data.
     confirmButton.addEventListener("click", function () {
 
-        const modalInstance = bootstrap.Modal.getInstance(modal);
+        const modalInstance =
+            bootstrap.Modal.getInstance(modal);
 
         if (modalInstance) {
+
             modalInstance.hide();
+
         }
 
     });
 
 });
+
 
 /* =========================================
    ADMIN COMPLAINT FILTERING — DATABASE AJAX
@@ -314,43 +216,75 @@ document.addEventListener("DOMContentLoaded", function () {
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const form = document.getElementById("adminComplaintFilters");
-    const applyButton = document.getElementById("adminApplyFilters");
-    const resetButton = document.getElementById("adminResetFilters");
-    const message = document.getElementById("adminFilterMessage");
-    const tableBody = document.getElementById("adminComplaintTableBody");
-    const pagination = document.getElementById("adminComplaintPagination");
+    const form =
+        document.getElementById("adminComplaintFilters");
+
+    const applyButton =
+        document.getElementById("adminApplyFilters");
+
+    const resetButton =
+        document.getElementById("adminResetFilters");
+
+    const message =
+        document.getElementById("adminFilterMessage");
+
+    const tableBody =
+        document.getElementById("adminComplaintTableBody");
+
+    const pagination =
+        document.getElementById("adminComplaintPagination");
 
     // Only initialize on the actual admin complaint page.
-    if (!form || !applyButton || !resetButton ||
-        !message || !tableBody || !pagination) {
+    if (
+        !form ||
+        !applyButton ||
+        !resetButton ||
+        !message ||
+        !tableBody ||
+        !pagination
+    ) {
         return;
     }
 
     const endpoint = form.dataset.endpoint;
+
     const originalButtonContent = applyButton.innerHTML;
+
     let activeRequest = null;
 
-    // Create table cells safely using textContent.
+
+    /* -----------------------------------------
+       CREATE TABLE CELLS SAFELY
+       ----------------------------------------- */
+
     function addCell(row, value, className = "") {
+
         const cell = document.createElement("td");
 
         cell.textContent = value ?? "";
+
         cell.className = className;
 
         row.appendChild(cell);
 
         return cell;
+
     }
 
-    // Display matching database records.
+
+    /* -----------------------------------------
+       DISPLAY MATCHING DATABASE RECORDS
+       ----------------------------------------- */
+
     function renderComplaints(complaints) {
 
         const fragment = document.createDocumentFragment();
 
+        // Display an empty state when no records match.
         if (complaints.length === 0) {
 
             const row = document.createElement("tr");
+
             const cell = addCell(
                 row,
                 "No complaints match your search.",
@@ -367,7 +301,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const row = document.createElement("tr");
 
-                addCell(row, "#" + complaint.Complaint_ID);
+                // Complaint ID.
+                addCell(
+                    row,
+                    "#" + complaint.Complaint_ID
+                );
 
                 // Complaint title and location.
                 const titleCell = addCell(
@@ -376,7 +314,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 const location = document.createElement("div");
+
                 location.className = "small text-muted";
+
                 location.textContent =
                     complaint.Complaint_location_detail ?? "";
 
@@ -389,16 +329,39 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 const matric = document.createElement("div");
+
                 matric.className = "small text-muted";
-                matric.textContent = complaint.User_matric_no ?? "";
+
+                matric.textContent =
+                    complaint.User_matric_no ?? "";
 
                 studentCell.appendChild(matric);
 
-                addCell(row, complaint.Kolej_name);
-                addCell(row, complaint.Category_name);
-                addCell(row, complaint.Priority_level);
-                addCell(row, complaint.Status_name);
+                // College.
+                addCell(
+                    row,
+                    complaint.Kolej_name
+                );
 
+                // Category.
+                addCell(
+                    row,
+                    complaint.Category_name
+                );
+
+                // Priority.
+                addCell(
+                    row,
+                    complaint.Priority_level
+                );
+
+                // Status.
+                addCell(
+                    row,
+                    complaint.Status_name
+                );
+
+                // Submission date.
                 addCell(
                     row,
                     complaint.Complaint_submitted_at,
@@ -406,10 +369,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 // Working complaint details link.
-                const actionCell = document.createElement("td");
-                const viewLink = document.createElement("a");
+                const actionCell =
+                    document.createElement("td");
 
-                viewLink.className = "btn btn-outline-primary btn-sm";
+                const viewLink =
+                    document.createElement("a");
+
+                viewLink.className =
+                    "btn btn-outline-primary btn-sm";
+
                 viewLink.textContent = "View";
 
                 viewLink.href =
@@ -417,76 +385,116 @@ document.addEventListener("DOMContentLoaded", function () {
                     encodeURIComponent(complaint.Complaint_ID);
 
                 actionCell.appendChild(viewLink);
+
                 row.appendChild(actionCell);
 
                 fragment.appendChild(row);
 
             });
+
         }
 
         tableBody.replaceChildren(fragment);
+
     }
 
-    // Rebuild pagination using the current filters.
+
+    /* -----------------------------------------
+       REBUILD PAGINATION
+       ----------------------------------------- */
+
     function renderPagination(info, params) {
 
         pagination.replaceChildren();
 
+        // Pagination is unnecessary for one page.
         if (info.pages <= 1) {
             return;
         }
 
         const nav = document.createElement("nav");
+
         nav.className = "mt-3";
-        nav.setAttribute("aria-label", "Complaint pages");
+
+        nav.setAttribute(
+            "aria-label",
+            "Complaint pages"
+        );
 
         const list = document.createElement("ul");
+
         list.className =
             "pagination pagination-sm justify-content-center";
 
         for (let i = 1; i <= info.pages; i++) {
 
             const item = document.createElement("li");
+
             item.className = "page-item";
 
             const link = document.createElement("a");
+
             link.className = "page-link";
+
             link.textContent = i;
 
             const pageParams = new URLSearchParams(params);
+
             pageParams.set("page", i);
 
             link.href = "?" + pageParams.toString();
 
+            // Highlight the current page.
             if (i === info.page) {
+
                 item.classList.add("active");
-                link.setAttribute("aria-current", "page");
+
+                link.setAttribute(
+                    "aria-current",
+                    "page"
+                );
+
             }
 
             item.appendChild(link);
+
             list.appendChild(item);
+
         }
 
         nav.appendChild(list);
+
         pagination.appendChild(nav);
+
     }
 
-    // Retrieve matching complaints from the PHP endpoint.
+
+    /* -----------------------------------------
+       FETCH MATCHING COMPLAINTS FROM PHP
+       ----------------------------------------- */
+
     async function loadComplaints(params, updateUrl = true) {
 
         // Cancel an older request to prevent outdated results.
         if (activeRequest) {
+
             activeRequest.abort();
+
         }
 
         const controller = new AbortController();
+
         activeRequest = controller;
 
+        // Display the loading state.
         message.textContent = "Loading complaints...";
+
         message.classList.remove("text-danger");
+
         message.classList.add("text-muted");
 
         applyButton.disabled = true;
+
         applyButton.classList.add("btn-loading");
 
         applyButton.innerHTML = `
@@ -499,6 +507,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
 
+            // Send the current filters to the PHP endpoint.
             const response = await fetch(
                 endpoint + "?" + params.toString(),
                 {
@@ -512,29 +521,42 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             );
 
+            // Handle expired authentication sessions.
             if (response.status === 401) {
+
                 throw new Error(
                     "Your session has expired. Please log in again."
                 );
+
             }
 
+            // Handle unauthorized access.
             if (response.status === 403) {
+
                 throw new Error("Access denied.");
+
             }
 
+            // Handle other unsuccessful requests.
             if (!response.ok) {
+
                 throw new Error(
                     "Unable to load complaints. Please try again."
                 );
+
             }
 
             const data = await response.json();
 
-            if (!data.success ||
+            // Validate the server response.
+            if (
+                !data.success ||
                 !Array.isArray(data.complaints) ||
-                !data.pagination) {
+                !data.pagination
+            ) {
 
                 throw new Error("Invalid server response.");
+
             }
 
             // Ignore responses from superseded requests.
@@ -542,70 +564,106 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            // Update the complaint table.
             renderComplaints(data.complaints);
 
+            // Update pagination.
             params.set("page", data.pagination.page);
 
             renderPagination(data.pagination, params);
 
-            message.textContent = data.count + " result(s)";
+            // Update the result counter.
+            message.textContent =
+                data.count + " result(s)";
 
             // Keep the browser URL consistent with displayed results.
             if (updateUrl) {
 
                 const url = new URL(window.location.href);
+
                 url.search = params.toString();
 
                 window.history.pushState({}, "", url);
+
             }
 
         } catch (error) {
 
-            if (error.name === "AbortError" ||
-                activeRequest !== controller) {
+            // Ignore intentionally cancelled requests.
+            if (
+                error.name === "AbortError" ||
+                activeRequest !== controller
+            ) {
                 return;
             }
 
+            // Preserve existing records when a request fails.
             message.textContent =
-                error.message + " Displayed results were not refreshed.";
+                error.message +
+                " Displayed results were not refreshed.";
 
             message.classList.remove("text-muted");
+
             message.classList.add("text-danger");
 
         } finally {
 
+            // Restore the interface after the active request.
             if (activeRequest === controller) {
 
                 applyButton.disabled = false;
+
                 applyButton.classList.remove("btn-loading");
-                applyButton.innerHTML = originalButtonContent;
+
+                applyButton.innerHTML =
+                    originalButtonContent;
 
                 tableBody.removeAttribute("aria-busy");
 
                 activeRequest = null;
+
             }
+
         }
+
     }
 
-    // Collect selected search and filter values.
+
+    /* -----------------------------------------
+       COLLECT SEARCH AND FILTER VALUES
+       ----------------------------------------- */
+
     function getFilterParams() {
 
-        const params = new URLSearchParams(new FormData(form));
+        const params = new URLSearchParams(
+            new FormData(form)
+        );
 
+        // New searches always begin on page 1.
         params.set("page", "1");
 
         return params;
+
     }
 
-    // Intercept normal form submission.
+
+    /* -----------------------------------------
+       HANDLE SEARCH FORM SUBMISSION
+       ----------------------------------------- */
+
     form.addEventListener("submit", function (event) {
 
         event.preventDefault();
 
         loadComplaints(getFilterParams());
+
     });
 
-    // Reset all filters without reloading the page.
+
+    /* -----------------------------------------
+       RESET ALL FILTERS
+       ----------------------------------------- */
+
     resetButton.addEventListener("click", function (event) {
 
         event.preventDefault();
@@ -617,15 +675,25 @@ document.addEventListener("DOMContentLoaded", function () {
             .forEach(select => select.value = "");
 
         loadComplaints(getFilterParams());
+
     });
 
-    // Handle both existing and dynamically generated page links.
+
+    /* -----------------------------------------
+       HANDLE PAGINATION LINKS
+       ----------------------------------------- */
+
     pagination.addEventListener("click", function (event) {
 
         const link = event.target.closest("a.page-link");
 
-        if (!link || event.ctrlKey || event.metaKey ||
-            event.shiftKey || event.altKey) {
+        if (
+            !link ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey
+        ) {
             return;
         }
 
@@ -634,36 +702,52 @@ document.addEventListener("DOMContentLoaded", function () {
         const url = new URL(link.href);
 
         loadComplaints(url.searchParams);
+
     });
 
-    // Restore filters when using browser Back or Forward.
+
+    /* -----------------------------------------
+       HANDLE BROWSER BACK AND FORWARD
+       ----------------------------------------- */
+
     window.addEventListener("popstate", function () {
 
-        const params = new URLSearchParams(window.location.search);
+        const params = new URLSearchParams(
+            window.location.search
+        );
 
         const status = form.elements.namedItem("status");
 
         // Status names from dashboard links require PHP normalization.
-        if (params.get("status") &&
+        if (
+            params.get("status") &&
             !Array.from(status.options).some(
                 option => option.value === params.get("status")
-            )) {
+            )
+        ) {
 
             window.location.reload();
+
             return;
+
         }
 
+        // Restore the filter values from the browser URL.
         ["q", "status", "category", "kolej", "priority"]
             .forEach(function (name) {
 
                 const field = form.elements.namedItem(name);
 
                 if (field) {
+
                     field.value = params.get(name) ?? "";
+
                 }
+
             });
 
         loadComplaints(params, false);
+
     });
 
 });

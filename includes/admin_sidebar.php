@@ -17,11 +17,8 @@ $sidebarItems = [
         <div class="sidebar-menu-label">MANAGEMENT</div>
         <nav class="sidebar-nav" aria-label="Admin navigation">
             <?php foreach ($sidebarItems as [$page, $icon, $label]):
-                $active = $currentPage === $page || ($page === 'dashboard.php' && $currentPage === 'admin_dashboard_preview.php');
+                $active = $currentPage === $page;
                 $href = $baseUrl . '/admin/' . $page;
-                if ($page === 'dashboard.php' && $currentPage === 'admin_dashboard_preview.php') {
-                    $href = $baseUrl . '/admin_dashboard_preview.php';
-                }
             ?>
                 <a href="<?= htmlspecialchars($href, ENT_QUOTES, 'UTF-8') ?>"
                     title="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>"
