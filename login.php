@@ -20,6 +20,13 @@ $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
+    // Reject malformed login inputs before processing.
+    foreach (['email', 'password'] as $field) {
+        if (!is_string($_POST[$field] ?? '')) {
+            http_response_code(400);
+            exit('Invalid form input. Please try again.');
+        }
+    }
 
     $email    = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
@@ -72,7 +79,8 @@ $notices = [
     'timeout'        => ['warning', 'You were logged out after 30 minutes of inactivity.'],
     'login_required' => ['warning', 'Please log in to continue.'],
 ];
-$notice = $notices[$_GET['msg'] ?? ''] ?? null;
+$msg = $_GET['msg'] ?? '';
+$notice = is_string($msg) ? ($notices[$msg] ?? null) : null;
 
 $pageTitle = 'Log in';
 $authPage  = true;

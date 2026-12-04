@@ -24,6 +24,24 @@ $old = ['full_name' => '', 'matric_no' => '', 'email' => '', 'phone' => '', 'kol
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
+    // Reject malformed registration inputs.
+    $fields = [
+        'full_name',
+        'matric_no',
+        'email',
+        'phone',
+        'kolej_id',
+        'room_no',
+        'password',
+        'confirm_password'
+    ];
+
+    foreach ($fields as $field) {
+        if (!is_string($_POST[$field] ?? '')) {
+            http_response_code(400);
+            exit('Invalid form input. Please try again.');
+        }
+    }
 
     // 1) Collect + trim incoming data
     $old['full_name'] = trim($_POST['full_name'] ?? '');
