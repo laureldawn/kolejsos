@@ -2,8 +2,6 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    console.log("KolejSOS JavaScript loaded successfully.");
-
     // Locate filter elements.
     const applyButton = document.getElementById("applyFilters");
     const resetButton = document.getElementById("resetFilters");
@@ -20,22 +18,8 @@ document.addEventListener("DOMContentLoaded", function () {
         !message || !search || !status ||
         !category || !college || !priority) {
 
-        console.log("Checking filter elements:");
-
-        console.log("Apply button:", applyButton);
-        console.log("Reset button:", resetButton);
-        console.log("Table body:", tableBody);
-        console.log("Message:", message);
-        console.log("Search:", search);
-        console.log("Status:", status);
-        console.log("Category:", category);
-        console.log("College:", college);
-        console.log("Priority:", priority);
-
         return;
     }
-
-    console.log("All filter elements found.");
 
     // Fetch matching complaints from PHP.
    async function loadComplaints() {
@@ -320,6 +304,366 @@ document.addEventListener("DOMContentLoaded", function () {
             modalInstance.hide();
         }
 
+    });
+
+});
+
+/* =========================================
+   ADMIN COMPLAINT FILTERING — DATABASE AJAX
+   ========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("adminComplaintFilters");
+    const applyButton = document.getElementById("adminApplyFilters");
+    const resetButton = document.getElementById("adminResetFilters");
+    const message = document.getElementById("adminFilterMessage");
+    const tableBody = document.getElementById("adminComplaintTableBody");
+    const pagination = document.getElementById("adminComplaintPagination");
+
+    // Only initialize on the actual admin complaint page.
+    if (!form || !applyButton || !resetButton ||
+        !message || !tableBody || !pagination) {
+        return;
+    }
+
+    const endpoint = form.dataset.endpoint;
+    const originalButtonContent = applyButton.innerHTML;
+    let activeRequest = null;
+
+    // Create table cells safely using textContent.
+    function addCell(row, value, className = "") {
+        const cell = document.createElement("td");
+
+        cell.textContent = value ?? "";
+        cell.className = className;
+
+        row.appendChild(cell);
+
+        return cell;
+    }
+
+    // Display matching database records.
+    function renderComplaints(complaints) {
+
+        const fragment = document.createDocumentFragment();
+
+        if (complaints.length === 0) {
+
+            const row = document.createElement("tr");
+            const cell = addCell(
+                row,
+                "No complaints match your search.",
+                "text-center text-muted py-4"
+            );
+
+            cell.colSpan = 9;
+
+            fragment.appendChild(row);
+
+        } else {
+
+            complaints.forEach(function (complaint) {
+
+                const row = document.createElement("tr");
+
+                addCell(row, "#" + complaint.Complaint_ID);
+
+                // Complaint title and location.
+                const titleCell = addCell(
+                    row,
+                    complaint.Complaint_title
+                );
+
+                const location = document.createElement("div");
+                location.className = "small text-muted";
+                location.textContent =
+                    complaint.Complaint_location_detail ?? "";
+
+                titleCell.appendChild(location);
+
+                // Student name and matric number.
+                const studentCell = addCell(
+                    row,
+                    complaint.User_full_name
+                );
+
+                const matric = document.createElement("div");
+                matric.className = "small text-muted";
+                matric.textContent = complaint.User_matric_no ?? "";
+
+                studentCell.appendChild(matric);
+
+                addCell(row, complaint.Kolej_name);
+                addCell(row, complaint.Category_name);
+                addCell(row, complaint.Priority_level);
+                addCell(row, complaint.Status_name);
+
+                addCell(
+                    row,
+                    complaint.Complaint_submitted_at,
+                    "small"
+                );
+
+                // Working complaint details link.
+                const actionCell = document.createElement("td");
+                const viewLink = document.createElement("a");
+
+                viewLink.className = "btn btn-outline-primary btn-sm";
+                viewLink.textContent = "View";
+
+                viewLink.href =
+                    "complaint_details.php?id=" +
+                    encodeURIComponent(complaint.Complaint_ID);
+
+                actionCell.appendChild(viewLink);
+                row.appendChild(actionCell);
+
+                fragment.appendChild(row);
+
+            });
+        }
+
+        tableBody.replaceChildren(fragment);
+    }
+
+    // Rebuild pagination using the current filters.
+    function renderPagination(info, params) {
+
+        pagination.replaceChildren();
+
+        if (info.pages <= 1) {
+            return;
+        }
+
+        const nav = document.createElement("nav");
+        nav.className = "mt-3";
+        nav.setAttribute("aria-label", "Complaint pages");
+
+        const list = document.createElement("ul");
+        list.className =
+            "pagination pagination-sm justify-content-center";
+
+        for (let i = 1; i <= info.pages; i++) {
+
+            const item = document.createElement("li");
+            item.className = "page-item";
+
+            const link = document.createElement("a");
+            link.className = "page-link";
+            link.textContent = i;
+
+            const pageParams = new URLSearchParams(params);
+            pageParams.set("page", i);
+
+            link.href = "?" + pageParams.toString();
+
+            if (i === info.page) {
+                item.classList.add("active");
+                link.setAttribute("aria-current", "page");
+            }
+
+            item.appendChild(link);
+            list.appendChild(item);
+        }
+
+        nav.appendChild(list);
+        pagination.appendChild(nav);
+    }
+
+    // Retrieve matching complaints from the PHP endpoint.
+    async function loadComplaints(params, updateUrl = true) {
+
+        // Cancel an older request to prevent outdated results.
+        if (activeRequest) {
+            activeRequest.abort();
+        }
+
+        const controller = new AbortController();
+        activeRequest = controller;
+
+        message.textContent = "Loading complaints...";
+        message.classList.remove("text-danger");
+        message.classList.add("text-muted");
+
+        applyButton.disabled = true;
+        applyButton.classList.add("btn-loading");
+
+        applyButton.innerHTML = `
+            <span class="spinner-border spinner-border-sm"
+                  aria-hidden="true"></span>
+            Searching...
+        `;
+
+        tableBody.setAttribute("aria-busy", "true");
+
+        try {
+
+            const response = await fetch(
+                endpoint + "?" + params.toString(),
+                {
+                    method: "GET",
+                    credentials: "same-origin",
+                    cache: "no-store",
+                    signal: controller.signal,
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            if (response.status === 401) {
+                throw new Error(
+                    "Your session has expired. Please log in again."
+                );
+            }
+
+            if (response.status === 403) {
+                throw new Error("Access denied.");
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    "Unable to load complaints. Please try again."
+                );
+            }
+
+            const data = await response.json();
+
+            if (!data.success ||
+                !Array.isArray(data.complaints) ||
+                !data.pagination) {
+
+                throw new Error("Invalid server response.");
+            }
+
+            // Ignore responses from superseded requests.
+            if (activeRequest !== controller) {
+                return;
+            }
+
+            renderComplaints(data.complaints);
+
+            params.set("page", data.pagination.page);
+
+            renderPagination(data.pagination, params);
+
+            message.textContent = data.count + " result(s)";
+
+            // Keep the browser URL consistent with displayed results.
+            if (updateUrl) {
+
+                const url = new URL(window.location.href);
+                url.search = params.toString();
+
+                window.history.pushState({}, "", url);
+            }
+
+        } catch (error) {
+
+            if (error.name === "AbortError" ||
+                activeRequest !== controller) {
+                return;
+            }
+
+            message.textContent =
+                error.message + " Displayed results were not refreshed.";
+
+            message.classList.remove("text-muted");
+            message.classList.add("text-danger");
+
+        } finally {
+
+            if (activeRequest === controller) {
+
+                applyButton.disabled = false;
+                applyButton.classList.remove("btn-loading");
+                applyButton.innerHTML = originalButtonContent;
+
+                tableBody.removeAttribute("aria-busy");
+
+                activeRequest = null;
+            }
+        }
+    }
+
+    // Collect selected search and filter values.
+    function getFilterParams() {
+
+        const params = new URLSearchParams(new FormData(form));
+
+        params.set("page", "1");
+
+        return params;
+    }
+
+    // Intercept normal form submission.
+    form.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        loadComplaints(getFilterParams());
+    });
+
+    // Reset all filters without reloading the page.
+    resetButton.addEventListener("click", function (event) {
+
+        event.preventDefault();
+
+        form.querySelectorAll("input[type='search']")
+            .forEach(input => input.value = "");
+
+        form.querySelectorAll("select")
+            .forEach(select => select.value = "");
+
+        loadComplaints(getFilterParams());
+    });
+
+    // Handle both existing and dynamically generated page links.
+    pagination.addEventListener("click", function (event) {
+
+        const link = event.target.closest("a.page-link");
+
+        if (!link || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const url = new URL(link.href);
+
+        loadComplaints(url.searchParams);
+    });
+
+    // Restore filters when using browser Back or Forward.
+    window.addEventListener("popstate", function () {
+
+        const params = new URLSearchParams(window.location.search);
+
+        const status = form.elements.namedItem("status");
+
+        // Status names from dashboard links require PHP normalization.
+        if (params.get("status") &&
+            !Array.from(status.options).some(
+                option => option.value === params.get("status")
+            )) {
+
+            window.location.reload();
+            return;
+        }
+
+        ["q", "status", "category", "kolej", "priority"]
+            .forEach(function (name) {
+
+                const field = form.elements.namedItem(name);
+
+                if (field) {
+                    field.value = params.get(name) ?? "";
+                }
+            });
+
+        loadComplaints(params, false);
     });
 
 });
