@@ -67,7 +67,10 @@ require __DIR__ . '/../includes/header.php';
 <div class="dashboard-layout">
     <?php require __DIR__ . '/../includes/admin_sidebar.php'; ?>
     <main class="dashboard-content admin-portal">
-<a href="<?= e($baseUrl) ?>/admin/complaints.php" class="small"><i class="bi bi-arrow-left"></i> Back to all complaints</a>
+<a href="<?= e($baseUrl) ?>/admin/complaints.php"
+   class="btn btn-outline-secondary mb-3">
+    <i class="bi bi-arrow-left me-2"></i> Back to all complaints
+</a>
 <div class="d-flex flex-wrap justify-content-between align-items-center my-2">
     <h1 class="admin-title mb-0">#<?= $id ?> &middot; <?= e($c['Complaint_title']) ?></h1>
     <div><span class="admin-badge status-<?= e(strtolower(str_replace(' ', '-', $c['Status_name']))) ?>"><?= e($c['Status_name']) ?></span> <span class="admin-badge priority-<?= e(strtolower(str_replace(' ', '-', $c['Priority_level']))) ?>"><?= e($c['Priority_level']) ?></span></div>

@@ -59,7 +59,7 @@ INSERT INTO kolejs (Kolej_name, Kolej_address) VALUES
   ('Kolej Tun Ahmad Zaidi Adruce', 'Universiti Malaysia Sarawak, 94300 Kota Samarahan, Sarawak'),
   ('Kolej Bunga Raya',             'Universiti Malaysia Sarawak, 94300 Kota Samarahan, Sarawak'),
   ('Kolej Kenanga',                'Universiti Malaysia Sarawak, 94300 Kota Samarahan, Sarawak'),
-  ('Kolej Alamanda',               'Universiti Malaysia Sarawak, 94300 Kota Samarahan, Sarawak'),
+  ('Kolej Allamanda',               'Universiti Malaysia Sarawak, 94300 Kota Samarahan, Sarawak'),
   ('Kolej Sakura',                 'Universiti Malaysia Sarawak, 94300 Kota Samarahan, Sarawak'),
   ('Kolej Cempaka',                'Universiti Malaysia Sarawak, 94300 Kota Samarahan, Sarawak'),
   ('Kolej Dahlia',                 'Universiti Malaysia Sarawak, 94300 Kota Samarahan, Sarawak'),
