@@ -33,7 +33,7 @@ if (!$c) {
     exit('Complaint not found.');
 }
 
-$stmt = $pdo->prepare('SELECT Image_ID, Image_file_name, Image_file_path FROM complaint_images- WHERE Image_complaint_ID = ? ORDER BY Image_ID');
+$stmt = $pdo->prepare('SELECT Image_ID, Image_file_name, Image_file_path FROM complaint_images WHERE Image_complaint_ID = ? ORDER BY Image_ID');
 $stmt->execute([$id]);
 $images = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $stmt->closeCursor();
