@@ -88,33 +88,45 @@ $bgImage   = 'campus-login.jpg';
 require __DIR__ . '/includes/header.php';
 ?>
 <main class="auth-wrap">
-  <div class="auth-panel">
-    <h1 class="auth-title">KolejSOS</h1>
-    <p class="auth-sub">Log in</p>
-    <p class="auth-lead">Welcome back! Please log in to your account</p>
+  <div class="auth-shell">
+    <aside class="auth-brand-panel">
+      <img class="auth-brand-logo" src="<?= e(BASE_URL) ?>/assets/images/logo.png" alt="">
+      <p class="auth-kicker">KOLEJSOS · UNIMAS</p>
+      <h2>Welcome back!</h2>
+      <p>Better college living starts here.</p>
+      <ul class="auth-benefits">
+        <li><i class="bi bi-check-circle" aria-hidden="true"></i> Report maintenance issues</li>
+        <li><i class="bi bi-check-circle" aria-hidden="true"></i> Track complaint progress</li>
+        <li><i class="bi bi-check-circle" aria-hidden="true"></i> Stay informed about repairs</li>
+      </ul>
+    </aside>
+    <div class="auth-panel">
+      <h1 class="auth-title">Log in</h1>
+      <p class="auth-lead">Access your KolejSOS account.</p>
 
     <?php if ($notice): ?>
       <div class="alert alert-<?= $notice[0] ?> py-2"><?= e($notice[1]) ?></div>
     <?php endif; ?>
     <?php if ($error): ?>
-      <div class="alert alert-danger py-2"><?= e($error) ?></div>
+      <div class="alert alert-danger py-2" role="alert"><?= e($error) ?></div>
     <?php endif; ?>
 
     <form method="post" novalidate>
       <?= csrf_field() ?>
       <div class="mb-3">
-        <label for="email">Email</label>
+        <label class="form-label" for="email">Email</label>
         <input type="email" class="form-control" id="email" name="email" value="<?= e($email) ?>"
                autocomplete="username" required autofocus>
       </div>
       <div class="mb-3">
-        <label for="password">Password</label>
+        <label class="form-label" for="password">Password</label>
         <input type="password" class="form-control" id="password" name="password"
                autocomplete="current-password" required>
       </div>
-      <button class="btn-ks mt-2" type="submit">Sign in</button>
+      <button class="btn btn-primary auth-submit mt-2" type="submit">Sign in</button>
     </form>
-    <p class="small mt-3 mb-0">No account yet? <a href="<?= BASE_URL ?>/register.php">Register as a student</a></p>
+    <p class="auth-switch small mt-3 mb-0">No account yet? <a href="<?= BASE_URL ?>/register.php">Register as a student</a></p>
+    </div>
   </div>
 </main>
 <?php require __DIR__ . '/includes/footer.php'; ?>

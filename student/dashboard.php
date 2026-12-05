@@ -89,7 +89,7 @@
 
     <?php require_once __DIR__ . "/../includes/student_sidebar.php"; ?>
 
-    <main class="dashboard-content">
+    <main class="dashboard-content student-portal">
 
         <h1 class="dashboard-title">Dashboard</h1>
 
@@ -203,10 +203,10 @@
                                         <td>
                                             <?php
                                             $statusClasses = [
-                                                'Pending' => 'student-status-pending',
-                                                'In Progress' => 'status-badge status-in-progress',
-                                                'Resolved' => 'status-badge status-resolved',
-                                                'Withdrawn' => 'status-badge status-withdrawn'
+                                                'Pending' => 'complaint-label label-pending',
+                                                'In Progress' => 'complaint-label label-in-progress',
+                                                'Resolved' => 'complaint-label label-resolved',
+                                                'Withdrawn' => 'complaint-label label-withdrawn'
                                             ];
                                             $statusClass = $statusClasses[$complaint['Status_name']] ?? 'status-badge';
                                             ?>

@@ -43,20 +43,21 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <div class="dashboard-layout">
     <?php require __DIR__ . '/../includes/admin_sidebar.php'; ?>
-    <main class="dashboard-content">
-<h1 class="h3 mb-4">Admin Dashboard</h1>
+    <main class="dashboard-content admin-portal">
+<h1 class="admin-title mb-4">Admin Dashboard</h1>
+<p class="admin-subtitle">Monitor maintenance complaints across residential colleges.</p>
 
 <div class="row g-3 mb-4">
     <?php foreach ($cards as [$label, $num, $icon, $colour]): ?>
         <div class="col-6 col-md-4 col-xl">
             <a class="text-decoration-none" href="<?= e($baseUrl) ?>/admin/complaints.php<?= $label !== 'Total complaints' ? '?status=' . urlencode($label) : '' ?>">
-                <div class="card h-100 border-<?= $colour ?>">
+                <div class="card h-100 admin-stat admin-stat-<?= $colour ?>">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="text-muted small"><?= e($label) ?></span>
-                            <i class="bi <?= $icon ?> text-<?= $colour ?> fs-4"></i>
+                            <span class="admin-stat-label"><?= e($label) ?></span>
+                            <i class="bi <?= $icon ?> fs-4"></i>
                         </div>
-                        <div class="display-6 fw-semibold text-body"><?= $num ?></div>
+                        <div class="admin-stat-number"><?= $num ?></div>
                     </div>
                 </div>
             </a>
@@ -79,9 +80,9 @@ require __DIR__ . '/../includes/header.php';
                     <td><a href="<?= e($baseUrl) ?>/admin/complaint_details.php?id=<?= (int)$r['Complaint_ID'] ?>"><?= e($r['Complaint_title']) ?></a></td>
                     <td><?= e($r['User_full_name']) ?></td>
                     <td><?= e($r['Kolej_name']) ?></td>
-                    <td><?= e($r['Priority_level']) ?></td>
-                    <td><?= e($r['Status_name']) ?></td>
-                    <td><?= e($r['Complaint_submitted_at']) ?></td>
+                    <td><span class="admin-badge priority-<?= e(strtolower(str_replace(' ', '-', $r['Priority_level']))) ?>"><?= e($r['Priority_level']) ?></span></td>
+                    <td><span class="admin-badge status-<?= e(strtolower(str_replace(' ', '-', $r['Status_name']))) ?>"><?= e($r['Status_name']) ?></span></td>
+                    <td><?= e($r['Complaint_submitted_at'] ? date('d/m/Y h:i A', strtotime($r['Complaint_submitted_at'])) : '-') ?></td>
                 </tr>
             <?php endforeach; ?>
             <?php if (!$recent): ?><tr><td colspan="7" class="text-center text-muted py-4">No complaints yet.</td></tr><?php endif; ?>

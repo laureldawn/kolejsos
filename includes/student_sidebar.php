@@ -3,6 +3,7 @@
 $baseUrl = rtrim($baseUrl ?? '/kolejsos', '/');
 $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $sidebarItems = [
+    ['index.php', 'house', 'Home'],
     ['dashboard.php', 'grid', 'Dashboard'],
     ['create_complaint.php', 'plus-circle', 'Submit Complaint'],
     ['my_complaints.php', 'clipboard-check', 'My Complaints'],
@@ -18,7 +19,9 @@ $sidebarItems = [
         <nav class="sidebar-nav" aria-label="Student navigation">
             <?php foreach ($sidebarItems as [$page, $icon, $label]):
                 $active = $currentPage === $page;
-                $href = $baseUrl . '/student/' . $page;
+                $href = $page === 'index.php'
+                ? $baseUrl . '/index.php'
+                : $baseUrl . '/student/' . $page;
             ?>
                 <a href="<?= htmlspecialchars($href, ENT_QUOTES, 'UTF-8') ?>"
                     title="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>"

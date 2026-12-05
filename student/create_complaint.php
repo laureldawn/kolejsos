@@ -339,7 +339,7 @@
     <div class="dashboard-layout">
         <?php require_once __DIR__ . "/../includes/student_sidebar.php"; ?>
 
-        <main class="dashboard-content">
+        <main class="dashboard-content student-portal">
 
             <h1 class="dashboard-title">Submit Complaint</h1>
             <p class="text-muted mb-4">

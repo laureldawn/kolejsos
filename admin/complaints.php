@@ -43,7 +43,7 @@ $page      = $result['page'];
 $qs        = $result['qs'];
 function admin_select(string $name, string $label, array $opts, string $idKey, string $textKey, int $selected): void
 {
-    echo '<select name="' . $name . '" class="form-select form-select-sm"><option value="">' . e($label) . '</option>';
+    echo '<select name="' . $name . '" class="form-select" aria-label="' . e($label) . '"><option value="">' . e($label) . '</option>';
     foreach ($opts as $o) {
         $sel = ((int)$o[$idKey] === $selected) ? ' selected' : '';
         echo '<option value="' . (int)$o[$idKey] . '"' . $sel . '>' . e($o[$textKey]) . '</option>';
@@ -57,16 +57,17 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <div class="dashboard-layout">
     <?php require __DIR__ . '/../includes/admin_sidebar.php'; ?>
-    <main class="dashboard-content">
-<h1 class="h3 mb-3">All Complaints</h1>
+    <main class="dashboard-content admin-portal">
+<h1 class="admin-title mb-3">All Complaints</h1>
 
 <form method="get"
       id="adminComplaintFilters"
-      class="card card-body mb-3"
+      class="card card-body mb-3 admin-filter"
       data-endpoint="<?= e($baseUrl) ?>/handlers/filter_complaints.php">
-    <div class="row g-2">
+    <h2 class="admin-section-title"><i class="bi bi-sliders"></i> Search &amp; Filter</h2>
+    <div class="row g-3">
         <div class="col-12 col-lg-4">
-            <input type="search" name="q" value="<?= e($q) ?>" class="form-control form-control-sm"
+            <input type="search" name="q" value="<?= e($q) ?>" class="form-control" aria-label="Search complaints"
                    placeholder="Search title, student, matric no, location or ID">
         </div>
         <div class="col-6 col-lg-2"><?php admin_select('status', 'All statuses', $statuses, 'Status_ID', 'Status_name', $status); ?></div>
@@ -74,7 +75,7 @@ require __DIR__ . '/../includes/header.php';
         <div class="col-6 col-lg-2"><?php admin_select('kolej', 'All kolejs', $kolejs, 'Kolej_ID', 'Kolej_name', $kolej); ?></div>
         <div class="col-6 col-lg-2"><?php admin_select('priority', 'All priorities', $priorities, 'Priority_ID', 'Priority_level', $priority); ?></div>
     </div>
-    <div class="mt-2 d-flex gap-2">
+    <div class="mt-3 d-flex flex-wrap gap-2">
         <button id="adminApplyFilters"
                 class="btn btn-primary btn-sm"
                 type="submit">
@@ -93,9 +94,10 @@ require __DIR__ . '/../includes/header.php';
 </form>
 
 <div class="card">
+    <div class="card-header"><strong>Complaint Records</strong></div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead><tr><th>ID</th><th>Title</th><th>Student</th><th>Kolej</th><th>Category</th><th>Priority</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+            <thead><tr><th>ID</th><th>Title</th><th>Student</th><th>Kolej</th><th>Category</th><th>Priority</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead>
             <tbody id="adminComplaintTableBody">
             <?php foreach ($rows as $r): ?>
                 <tr>
@@ -104,9 +106,9 @@ require __DIR__ . '/../includes/header.php';
                     <td><?= e($r['User_full_name']) ?><div class="small text-muted"><?= e($r['User_matric_no'] ?? '') ?></div></td>
                     <td><?= e($r['Kolej_name']) ?></td>
                     <td><?= e($r['Category_name']) ?></td>
-                    <td><?= e($r['Priority_level']) ?></td>
-                    <td><?= e($r['Status_name']) ?></td>
-                    <td class="small"><?= e($r['Complaint_submitted_at']) ?></td>
+                    <td><span class="admin-badge priority-<?= e(strtolower(str_replace(' ', '-', $r['Priority_level']))) ?>"><?= e($r['Priority_level']) ?></span></td>
+                    <td><span class="admin-badge status-<?= e(strtolower(str_replace(' ', '-', $r['Status_name']))) ?>"><?= e($r['Status_name']) ?></span></td>
+                    <td class="small"><?= e($r['Complaint_submitted_at'] ? date('d/m/Y h:i A', strtotime($r['Complaint_submitted_at'])) : '-') ?></td>
                     <td><a class="btn btn-outline-primary btn-sm" href="complaint_details.php?id=<?= (int)$r['Complaint_ID'] ?>">View</a></td>
                 </tr>
             <?php endforeach; ?>

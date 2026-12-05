@@ -276,6 +276,30 @@ document.addEventListener("DOMContentLoaded", function () {
        DISPLAY MATCHING DATABASE RECORDS
        ----------------------------------------- */
 
+    function addBadge(row, value, kind) {
+        const cell = addCell(row, "");
+        const badge = document.createElement("span");
+        const allowed = kind === "status"
+            ? {"Pending":"pending", "In Progress":"in-progress", "Resolved":"resolved", "Withdrawn":"withdrawn"}
+            : {"Low":"low", "Medium":"medium", "High":"high"};
+        badge.className = "admin-badge";
+        if (Object.prototype.hasOwnProperty.call(allowed, value)) {
+            badge.classList.add(kind + "-" + allowed[value]);
+        }
+        badge.textContent = value ?? "";
+        cell.appendChild(badge);
+    }
+
+    // Format database wall-clock timestamps without browser timezone conversion.
+    function formatAdminDate(value) {
+        if (!value) return "-";
+        const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):\d{2}$/.exec(value);
+        if (!match) return value;
+        const [, year, month, day, hour, minute] = match;
+        const h = Number(hour);
+        return `${day}/${month}/${year} ${String(h % 12 || 12).padStart(2, "0")}:${minute} ${h < 12 ? "AM" : "PM"}`;
+    }
+
     function renderComplaints(complaints) {
 
         const fragment = document.createDocumentFragment();
@@ -350,21 +374,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 // Priority.
-                addCell(
-                    row,
-                    complaint.Priority_level
-                );
+                addBadge(row, complaint.Priority_level, "priority");
 
                 // Status.
-                addCell(
-                    row,
-                    complaint.Status_name
-                );
+                addBadge(row, complaint.Status_name, "status");
 
                 // Submission date.
                 addCell(
                     row,
-                    complaint.Complaint_submitted_at,
+                    formatAdminDate(complaint.Complaint_submitted_at),
                     "small"
                 );
 

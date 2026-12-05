@@ -146,7 +146,7 @@
 <div class="dashboard-layout">
     <?php require_once __DIR__ . "/../includes/student_sidebar.php"; ?>
 
-    <main class="dashboard-content">
+    <main class="dashboard-content student-portal">
 
         <!-- Page heading -->
         <div class="complaints-page-heading mb-4">

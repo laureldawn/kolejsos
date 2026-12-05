@@ -66,11 +66,11 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <div class="dashboard-layout">
     <?php require __DIR__ . '/../includes/admin_sidebar.php'; ?>
-    <main class="dashboard-content">
+    <main class="dashboard-content admin-portal">
 <a href="<?= e($baseUrl) ?>/admin/complaints.php" class="small"><i class="bi bi-arrow-left"></i> Back to all complaints</a>
 <div class="d-flex flex-wrap justify-content-between align-items-center my-2">
-    <h1 class="h3 mb-0">#<?= $id ?> &middot; <?= e($c['Complaint_title']) ?></h1>
-    <div><?= e($c['Status_name']) ?> <?= e($c['Priority_level']) ?></div>
+    <h1 class="admin-title mb-0">#<?= $id ?> &middot; <?= e($c['Complaint_title']) ?></h1>
+    <div><span class="admin-badge status-<?= e(strtolower(str_replace(' ', '-', $c['Status_name']))) ?>"><?= e($c['Status_name']) ?></span> <span class="admin-badge priority-<?= e(strtolower(str_replace(' ', '-', $c['Priority_level']))) ?>"><?= e($c['Priority_level']) ?></span></div>
 </div>
 
 <?php if ($success): ?><div class="alert alert-success" role="status"><?= e($success) ?></div><?php endif; ?>
@@ -85,8 +85,8 @@ require __DIR__ . '/../includes/header.php';
                     <dt class="col-sm-4">Kolej</dt><dd class="col-sm-8"><?= e($c['Kolej_name']) ?></dd>
                     <dt class="col-sm-4">Location</dt><dd class="col-sm-8"><?= e($c['Complaint_location_type']) ?> &ndash; <?= e($c['Complaint_location_detail']) ?></dd>
                     <dt class="col-sm-4">Description</dt><dd class="col-sm-8"><?= nl2br(e($c['Complaint_description'])) ?></dd>
-                    <dt class="col-sm-4">Submitted</dt><dd class="col-sm-8"><?= e($c['Complaint_submitted_at']) ?></dd>
-                    <dt class="col-sm-4">Last updated</dt><dd class="col-sm-8"><?= e($c['Complaint_updated_at']) ?></dd>
+                    <dt class="col-sm-4">Submitted</dt><dd class="col-sm-8"><?= e($c['Complaint_submitted_at'] ? date('d/m/Y h:i A', strtotime($c['Complaint_submitted_at'])) : '-') ?></dd>
+                    <dt class="col-sm-4">Last updated</dt><dd class="col-sm-8"><?= e($c['Complaint_updated_at'] ? date('d/m/Y h:i A', strtotime($c['Complaint_updated_at'])) : '-') ?></dd>
                 </dl>
             </div>
         </div>
@@ -166,11 +166,11 @@ require __DIR__ . '/../includes/header.php';
             <ul class="list-group list-group-flush">
                 <?php foreach ($history as $h): ?>
                     <li class="list-group-item">
-                        <div><?= e($h['Status_name']) ?> <?= e($h['Priority_level']) ?></div>
+                        <div><span class="admin-badge status-<?= e(strtolower(str_replace(' ', '-', $h['Status_name']))) ?>"><?= e($h['Status_name']) ?></span> <span class="admin-badge priority-<?= e(strtolower(str_replace(' ', '-', $h['Priority_level']))) ?>"><?= e($h['Priority_level']) ?></span></div>
                         <?php if ($h['Update_remarks'] !== null && $h['Update_remarks'] !== ''): ?>
                             <div class="mt-1"><?= nl2br(e($h['Update_remarks'])) ?></div>
                         <?php endif; ?>
-                        <div class="small text-muted mt-1"><?= e($h['User_full_name']) ?> &middot; <?= e($h['Update_created_at']) ?></div>
+                        <div class="small text-muted mt-1"><?= e($h['User_full_name']) ?> &middot; <?= e($h['Update_created_at'] ? date('d/m/Y h:i A', strtotime($h['Update_created_at'])) : '-') ?></div>
                     </li>
                 <?php endforeach; ?>
                 <?php if (!$history): ?><li class="list-group-item text-muted">No updates recorded yet.</li><?php endif; ?>

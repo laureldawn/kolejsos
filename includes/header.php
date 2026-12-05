@@ -47,7 +47,7 @@ $homePage = match ($layoutRole) {
 
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark main-navbar sticky-top<?= in_array($layoutRole, ['student', 'admin'], true) ? ' portal-navbar' : '' ?>">
+<nav class="navbar navbar-expand-lg navbar-light main-navbar sticky-top<?= in_array($layoutRole, ['student', 'admin'], true) ? ' portal-navbar' : '' ?>">
 
     <div class="<?= in_array($layoutRole, ['student', 'admin'], true) ? 'container-fluid' : 'container' ?>">
 
@@ -58,12 +58,12 @@ $homePage = match ($layoutRole) {
                 <i class="bi bi-list" aria-hidden="true"></i>
             </button>
         <?php endif; ?>
-        <a class="navbar-brand"
-            href="<?= htmlspecialchars($baseUrl . $homePage) ?>">
+            <a class="navbar-brand"
+                href="<?= htmlspecialchars($baseUrl) ?>/index.php">
 
             <img
                 src="<?= htmlspecialchars($baseUrl) ?>/assets/images/logo.png"
-                alt="KolejSOS logo"
+                alt=""
                 class="brand-logo"
             >
             KolejSOS
@@ -111,6 +111,19 @@ $homePage = match ($layoutRole) {
                         </a>
                     </li>
 
+                    <?php if (in_array($homepageRole ?? null, ['Student', 'Admin'], true) && function_exists('is_logged_in') && is_logged_in()): ?>
+                        <li class="nav-item">
+                            <a class="btn btn-primary nav-register px-4" href="<?= e($baseUrl . dashboard_for($homepageRole)) ?>">
+                                <?= $homepageRole === 'Admin' ? 'Admin Dashboard' : 'Dashboard' ?>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <form method="post" action="<?= e($baseUrl . '/logout.php') ?>" class="m-0">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="btn btn-outline-primary">Log out</button>
+                            </form>
+                        </li>
+                    <?php else: ?>
                     <li class="nav-item">
                         <a class="nav-link"
                             href="<?= htmlspecialchars($baseUrl) ?>/login.php">
@@ -119,16 +132,18 @@ $homePage = match ($layoutRole) {
                     </li>
 
                     <li class="nav-item">
-                        <a class="btn btn-secondary nav-register px-4"
+                        <a class="btn btn-primary nav-register px-4"
                             href="<?= htmlspecialchars($baseUrl) ?>/register.php">
                             Get started <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i>
                         </a>
                     </li>
 
+                    <?php endif; ?>
+
                 <?php else: ?>
 
                     <li class="nav-item">
-                        <span class="navbar-text text-white portal-label d-none d-md-inline">
+                        <span class="navbar-text portal-label d-none d-md-inline">
 
                             <i class="bi bi-person-circle me-2"></i>
 
@@ -142,7 +157,7 @@ $homePage = match ($layoutRole) {
                         <li class="nav-item">
                             <form method="post" action="<?= e($baseUrl . '/logout.php') ?>" class="m-0">
                                 <?= csrf_field() ?>
-                                <button type="submit" class="btn btn-outline-light btn-sm" aria-label="Log out">
+                                <button type="submit" class="btn btn-outline-primary btn-sm" aria-label="Log out">
                                     <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                                     <span class="d-none d-sm-inline ms-1">Logout</span>
                                 </button>

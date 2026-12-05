@@ -24,10 +24,11 @@ require __DIR__ . '/../includes/header.php';
 ?>
 <div class="dashboard-layout">
 <?php require __DIR__ . '/../includes/admin_sidebar.php'; ?>
-<main class="dashboard-content">
+<main class="dashboard-content admin-portal">
 <?php if ($success): ?><div class="alert alert-success" role="status"><?= e($success) ?></div><?php endif; ?>
 <?php if ($error): ?><div class="alert alert-danger" role="alert"><?= e($error) ?></div><?php endif; ?>
-<h1 class="h3 mb-3">Manage Categories</h1>
+<h1 class="admin-title mb-3">Manage Categories</h1>
+<p class="admin-subtitle">Manage the categories available to students when reporting issues.</p>
 
 <div class="card mb-4">
     <div class="card-header"><strong>Add a category</strong></div>
@@ -43,6 +44,7 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <div class="card">
+    <div class="card-header"><strong>Category Records</strong></div>
     <div class="table-responsive">
         <table class="table align-middle mb-0">
             <thead><tr><th>Name</th><th>Description</th><th>Complaints</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
@@ -52,7 +54,7 @@ require __DIR__ . '/../includes/header.php';
                     <td><?= e($c['Category_name']) ?></td>
                     <td class="text-muted"><?= e($c['Category_description'] ?? '') ?></td>
                     <td><?= (int)$c['complaint_count'] ?></td>
-                    <td><?= $c['Category_is_active'] ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-secondary">Inactive</span>' ?></td>
+                    <td><?= $c['Category_is_active'] ? '<span class="admin-badge status-resolved">Active</span>' : '<span class="admin-badge status-withdrawn">Inactive</span>' ?></td>
                     <td class="text-end text-nowrap">
                         <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#edit-<?= $cid ?>">Edit</button>
                         <form method="post" action="<?= e($action) ?>" class="d-inline"

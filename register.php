@@ -141,36 +141,47 @@ $authPage  = true;
 $bgImage   = 'campus-register.jpg';
 require __DIR__ . '/includes/header.php';
 ?>
-<main class="auth-wrap">
-  <div class="auth-panel wide">
-    <h1 class="auth-title">KolejSOS</h1>
-    <p class="auth-sub">Create a student account</p>
-    <p class="auth-lead">Register once, then report and track maintenance issues in your kolej</p>
+<main class="auth-wrap auth-register">
+  <div class="auth-shell">
+    <aside class="auth-brand-panel">
+      <img class="auth-brand-logo" src="<?= e(BASE_URL) ?>/assets/images/logo.png" alt="">
+      <p class="auth-kicker">KOLEJSOS · UNIMAS</p>
+      <h2>Join your campus community.</h2>
+      <p>Better college living starts here.</p>
+      <ul class="auth-benefits">
+        <li><i class="bi bi-check-circle" aria-hidden="true"></i> Report maintenance issues</li>
+        <li><i class="bi bi-check-circle" aria-hidden="true"></i> Track complaint progress</li>
+        <li><i class="bi bi-check-circle" aria-hidden="true"></i> Stay informed about repairs</li>
+      </ul>
+    </aside>
+    <div class="auth-panel">
+      <h1 class="auth-title">Create a student account</h1>
+      <p class="auth-lead">Register to report and track maintenance issues in your kolej.</p>
 
     <?php if (isset($errors['general'])): ?>
-      <div class="alert alert-danger py-2"><?= e($errors['general']) ?></div>
+      <div class="alert alert-danger py-2" role="alert"><?= e($errors['general']) ?></div>
     <?php endif; ?>
 
     <form method="post" novalidate>
       <?= csrf_field() ?>
       <div class="row g-3 text-start">
         <div class="col-12">
-          <label for="full_name">Full name</label>
+          <label class="form-label" for="full_name">Full name</label>
           <input class="form-control <?= isset($errors['full_name']) ? 'is-invalid' : '' ?>" id="full_name" name="full_name" maxlength="100" required value="<?= e($old['full_name']) ?>">
           <div class="invalid-feedback"><?= e($errors['full_name'] ?? '') ?></div>
         </div>
         <div class="col-sm-6">
-          <label for="matric_no">Matric number</label>
+          <label class="form-label" for="matric_no">Matric number</label>
           <input type="text" class="form-control <?= isset($errors['matric_no']) ? 'is-invalid' : '' ?>" id="matric_no" name="matric_no" maxlength="20" required value="<?= e($old['matric_no']) ?>">
           <div class="invalid-feedback"><?= e($errors['matric_no'] ?? '') ?></div>
         </div>
         <div class="col-sm-6">
-          <label for="email">Email</label>
+          <label class="form-label" for="email">Email</label>
           <input type="email" class="form-control <?= isset($errors['email']) ? 'is-invalid' : '' ?>" id="email" name="email" maxlength="100" required value="<?= e($old['email']) ?>">
           <div class="invalid-feedback"><?= e($errors['email'] ?? '') ?></div>
         </div>
         <div class="col-sm-6">
-          <label for="kolej_id">Residential college</label>
+          <label class="form-label" for="kolej_id">Residential college</label>
           <select class="form-select <?= isset($errors['kolej_id']) ? 'is-invalid' : '' ?>" id="kolej_id" name="kolej_id" required>
             <option value="">Select your kolej</option>
             <?php foreach ($kolejs as $k): ?>
@@ -180,31 +191,31 @@ require __DIR__ . '/includes/header.php';
           <div class="invalid-feedback"><?= e($errors['kolej_id'] ?? '') ?></div>
         </div>
         <div class="col-sm-6">
-          <label for="room_no">Room number <span class="small fw-normal text-muted">(optional)</span></label>
+          <label class="form-label" for="room_no">Room number <span class="small fw-normal text-muted">(optional)</span></label>
           <input type="text" class="form-control <?= isset($errors['room_no']) ? 'is-invalid' : '' ?>" id="room_no" name="room_no" maxlength="30" value="<?= e($old['room_no']) ?>">
           <div class="invalid-feedback"><?= e($errors['room_no'] ?? '') ?></div>
         </div>
         <div class="col-sm-6">
-          <label for="phone">Phone <span class="small fw-normal text-muted">(optional)</span></label>
+          <label class="form-label" for="phone">Phone <span class="small fw-normal text-muted">(optional)</span></label>
           <input type="text" class="form-control <?= isset($errors['phone']) ? 'is-invalid' : '' ?>" id="phone" name="phone" maxlength="15" value="<?= e($old['phone']) ?>">
           <div class="invalid-feedback"><?= e($errors['phone'] ?? '') ?></div>
         </div>
-        <div class="col-sm-6"></div>
         <div class="col-sm-6">
-          <label for="password">Password</label>
+          <label class="form-label" for="password">Password</label>
           <input type="password" class="form-control <?= isset($errors['password']) ? 'is-invalid' : '' ?>" id="password" name="password" minlength="8" autocomplete="new-password" required>
           <div class="invalid-feedback"><?= e($errors['password'] ?? '') ?></div>
           <div class="form-text">At least 8 characters.</div>
         </div>
         <div class="col-sm-6">
-          <label for="confirm_password">Confirm password</label>
+          <label class="form-label" for="confirm_password">Confirm password</label>
           <input type="password" class="form-control <?= isset($errors['confirm_password']) ? 'is-invalid' : '' ?>" id="confirm_password" name="confirm_password" autocomplete="new-password" required>
           <div class="invalid-feedback"><?= e($errors['confirm_password'] ?? '') ?></div>
         </div>
       </div>
-      <button class="btn-ks mt-4" type="submit">Create account</button>
+      <button class="btn btn-primary auth-submit mt-4" type="submit">Create account</button>
     </form>
-    <p class="small mt-3 mb-0">Already registered? <a href="<?= BASE_URL ?>/login.php">Log in</a></p>
+    <p class="auth-switch small mt-3 mb-0">Already registered? <a href="<?= BASE_URL ?>/login.php">Log in</a></p>
+    </div>
   </div>
 </main>
 <?php require __DIR__ . '/includes/footer.php'; ?>

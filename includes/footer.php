@@ -1,7 +1,7 @@
 <?php
 // Shared footer: receives base URL and presentation role.
 // Renders navigation and loads JavaScript; no database operations.
-$baseUrl = rtrim($baseUrl ?? '/kolejsos', '/');
+$baseUrl = rtrim($baseUrl ?? (defined('BASE_URL') ? BASE_URL : '/kolejsos'), '/');
 $layoutRole = $layoutRole ?? 'guest';
 ?>
 <footer class="main-footer kolej-footer">
@@ -25,12 +25,23 @@ $layoutRole = $layoutRole ?? 'guest';
                 </div>
                 <div class="col-6 col-lg-3">
                     <h3>Account</h3>
-                    <a href="<?= htmlspecialchars($baseUrl) ?>/login.php">Log in</a>
-                    <a href="<?= htmlspecialchars($baseUrl) ?>/register.php">Register</a>
+                    <?php if (($homepageRole ?? null) === 'Student'): ?>
+                        <a href="<?= e($baseUrl) ?>/student/dashboard.php">Dashboard</a>
+                        <a href="<?= e($baseUrl) ?>/student/create_complaint.php">Submit complaint</a>
+                        <a href="<?= e($baseUrl) ?>/student/my_complaints.php">My complaints</a>
+                    <?php elseif (($homepageRole ?? null) === 'Admin'): ?>
+                        <a href="<?= e($baseUrl) ?>/admin/dashboard.php">Admin Dashboard</a>
+                        <a href="<?= e($baseUrl) ?>/admin/complaints.php">Manage complaints</a>
+                        <a href="<?= e($baseUrl) ?>/admin/categories.php">Manage categories</a>
+                    <?php else: ?>
+                        <a href="<?= htmlspecialchars($baseUrl) ?>/login.php">Log in</a>
+                        <a href="<?= htmlspecialchars($baseUrl) ?>/register.php">Register</a>
+                    <?php endif; ?>
                 </div>
             <?php elseif ($layoutRole === 'student'): ?>
                 <div class="col-lg-6">
                     <h3>Student portal</h3>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/index.php">Home</a>
                     <a href="<?= htmlspecialchars($baseUrl) ?>/student/dashboard.php">Dashboard</a>
                     <a href="<?= htmlspecialchars($baseUrl) ?>/student/create_complaint.php">Submit complaint</a>
                     <a href="<?= htmlspecialchars($baseUrl) ?>/student/my_complaints.php">My complaints</a>
@@ -38,6 +49,7 @@ $layoutRole = $layoutRole ?? 'guest';
             <?php elseif ($layoutRole === 'admin'): ?>
                 <div class="col-lg-6">
                     <h3>Admin portal</h3>
+                    <a href="<?= htmlspecialchars($baseUrl) ?>/index.php">Home</a>
                     <a href="<?= htmlspecialchars($baseUrl) ?>/admin/dashboard.php">Dashboard</a>
                     <a href="<?= htmlspecialchars($baseUrl) ?>/admin/complaints.php">Manage complaints</a>
                     <a href="<?= htmlspecialchars($baseUrl) ?>/admin/categories.php">Manage categories</a>
