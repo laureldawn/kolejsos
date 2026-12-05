@@ -862,11 +862,11 @@
                     <?php else: ?>
                         <div class="complaint-evidence-gallery mb-4">
                             <?php foreach ($images as $image): ?>
-                                <div>
-                                    <a href="<?= e($baseUrl . '/' . $image['Image_file_path']) ?>" target="_blank" rel="noopener noreferrer" class="complaint-evidence-item">
-                                        <img src="<?= e($baseUrl . '/' . $image['Image_file_path']) ?>" alt="Existing supporting evidence">
-                                        <span><i class="bi bi-arrows-fullscreen me-1"></i> View image</span>
-                                    </a>
+                                    <div>
+                                        <a href="<?= e($baseUrl . '/handlers/view_image.php?id=' . (int)$image['Image_ID']) ?>" target="_blank" rel="noopener noreferrer" class="complaint-evidence-item">
+                                            <img src="<?= e($baseUrl . '/handlers/view_image.php?id=' . (int)$image['Image_ID']) ?>" alt="Existing supporting evidence">
+                                            <span><i class="bi bi-arrows-fullscreen me-1"></i> View image</span>
+                                        </a>
                                     <div class="form-check mt-2">
                                         <input type="checkbox" class="form-check-input" id="remove_image_<?= (int)$image['Image_ID'] ?>" name="remove_images[]" value="<?= (int)$image['Image_ID'] ?>"
                                             <?= in_array((string)$image['Image_ID'], is_array($remove_images ?? null) ? $remove_images : [], true) ? 'checked' : '' ?>>

@@ -294,7 +294,7 @@
                 <?php else: ?>
                     <div class="complaint-evidence-gallery">
                         <?php foreach ($images as $image): ?>
-                            <?php $imageUrl = rtrim($baseUrl, '/') . '/' . ltrim($image['Image_file_path'], '/'); ?>
+                            <?php $imageUrl = $baseUrl . '/handlers/view_image.php?id=' . (int)$image['Image_ID']; ?>
                             <a href="<?= e($imageUrl) ?>" target="_blank" rel="noopener noreferrer" class="complaint-evidence-item">
                                 <img src="<?= e($imageUrl) ?>" alt="Supporting evidence for complaint">
                                 <span><i class="bi bi-arrows-fullscreen me-1"></i> View image</span>

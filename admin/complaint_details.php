@@ -33,7 +33,7 @@ if (!$c) {
     exit('Complaint not found.');
 }
 
-$stmt = $pdo->prepare('SELECT Image_file_name, Image_file_path FROM complaint_images WHERE Image_complaint_ID = ? ORDER BY Image_ID');
+$stmt = $pdo->prepare('SELECT Image_ID, Image_file_name, Image_file_path FROM complaint_images- WHERE Image_complaint_ID = ? ORDER BY Image_ID');
 $stmt->execute([$id]);
 $images = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $stmt->closeCursor();
@@ -113,8 +113,8 @@ require __DIR__ . '/../includes/header.php';
                     <div class="row g-2">
                         <?php foreach ($images as $img): ?>
                             <div class="col-6 col-md-4">
-                                <a href="<?= e($baseUrl . '/' . ltrim($img['Image_file_path'], '/')) ?>" target="_blank" rel="noopener">
-                                    <img src="<?= e($baseUrl . '/' . ltrim($img['Image_file_path'], '/')) ?>"
+                                <a href="<?= e($baseUrl . '/handlers/view_image.php?id=' . (int)$img['Image_ID']) ?>" target="_blank" rel="noopener">
+                                    <img src="<?= e($baseUrl . '/handlers/view_image.php?id=' . (int)$img['Image_ID']) ?>"
                                          alt="<?= e($img['Image_file_name']) ?>" class="img-fluid rounded border">
                                 </a>
                             </div>
