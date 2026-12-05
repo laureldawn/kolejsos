@@ -1,51 +1,37 @@
-
 <?php
-// Admin navigation component.
-// The calling page must verify the administrator's session and role.
-
-$baseUrl = $baseUrl ?? '/kolejsos';
-$currentPage = basename($_SERVER['SCRIPT_NAME']);
+// Navigation presentation only. Calling pages must enforce session and role checks.
+$baseUrl = rtrim($baseUrl ?? '/kolejsos', '/');
+$currentPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
+$sidebarItems = [
+    ['index.php', 'house', 'Home'],
+    ['dashboard.php', 'grid', 'Dashboard'],
+    ['complaints.php', 'clipboard-check', 'All Complaints'],
+    ['categories.php', 'tags', 'Manage Categories'],
+];
 ?>
-
-<aside class="dashboard-sidebar">
-
+<aside class="dashboard-sidebar" id="portalSidebar" aria-label="Admin sidebar">
     <div class="sidebar-heading">
-
-        <i class="bi bi-shield-check me-2"></i>
-        Admin Portal
-
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+        <div><span>Admin Portal</span><small>Admin workspace</small></div>
     </div>
-
-    <div class="sidebar-menu-label">
-        MANAGEMENT
+    <div class="sidebar-menu">
+        <div class="sidebar-menu-label">MANAGEMENT</div>
+        <nav class="sidebar-nav" aria-label="Admin navigation">
+            <?php foreach ($sidebarItems as [$page, $icon, $label]):
+                $active = $currentPage === $page;
+                $href = $page === 'index.php'
+                ? $baseUrl . '/index.php'
+                : $baseUrl . '/admin/' . $page;
+            ?>
+                <a href="<?= htmlspecialchars($href, ENT_QUOTES, 'UTF-8') ?>"
+                    title="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>"
+                    aria-label="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>"
+                    class="sidebar-link<?= $active ? ' active' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?>>
+                    <i class="bi bi-<?= htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') ?>" aria-hidden="true"></i>
+                    <span><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+        <div class="sidebar-signature">KOLEJSOS · UNIMAS</div>
     </div>
-
-    <nav class="sidebar-nav" aria-label="Admin navigation">
-
-        <a href="<?= htmlspecialchars($baseUrl) ?>/admin/dashboard.php"
-            class="sidebar-link <?= $currentPage === 'dashboard.php' ? 'active' : '' ?>">
-
-            <i class="bi bi-grid"></i>
-            Dashboard
-
-        </a>
-
-        <a href="<?= htmlspecialchars($baseUrl) ?>/admin/complaints.php"
-            class="sidebar-link <?= $currentPage === 'complaints.php' ? 'active' : '' ?>">
-
-            <i class="bi bi-clipboard-list"></i>
-            All Complaints
-
-        </a>
-
-        <a href="<?= htmlspecialchars($baseUrl) ?>/admin/categories.php"
-            class="sidebar-link <?= $currentPage === 'categories.php' ? 'active' : '' ?>">
-
-            <i class="bi bi-tags"></i>
-            Manage Categories
-
-        </a>
-
-    </nav>
-
 </aside>
