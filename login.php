@@ -120,8 +120,15 @@ require __DIR__ . '/includes/header.php';
       </div>
       <div class="mb-3">
         <label class="form-label" for="password">Password</label>
-        <input type="password" class="form-control" id="password" name="password"
-               autocomplete="current-password" required>
+        <div class="input-group">
+            <input type="password" class="form-control" id="password" name="password"
+                    autocomplete="current-password" required>
+            <button type="button" class="btn btn-outline-secondary password-toggle"
+                    data-target="password" aria-label="Show password"
+                    aria-controls="password">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+        </div>
       </div>
       <button class="btn btn-primary auth-submit mt-2" type="submit">Sign in</button>
     </form>
@@ -129,4 +136,27 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
 </main>
+
+<script>
+  // Toggle password visibility without changing its value.
+  document.querySelectorAll('.password-toggle').forEach(button => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.dataset.target);
+      const icon = button.querySelector('i');
+      const show = input.type === 'password';
+
+      input.type = show ? 'text' : 'password';
+
+      icon.classList.toggle('bi-eye', !show);
+      icon.classList.toggle('bi-eye-slash', show);
+
+      const field = input.id === 'confirm_password'
+        ? 'confirmation password'
+        : 'password';
+
+      button.setAttribute('aria-label',
+        (show ? 'Hide ' : 'Show ') + field);
+    });
+  });
+</script>
 <?php require __DIR__ . '/includes/footer.php'; ?>

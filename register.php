@@ -200,16 +200,38 @@ require __DIR__ . '/includes/header.php';
           <input type="text" class="form-control <?= isset($errors['phone']) ? 'is-invalid' : '' ?>" id="phone" name="phone" maxlength="15" value="<?= e($old['phone']) ?>">
           <div class="invalid-feedback"><?= e($errors['phone'] ?? '') ?></div>
         </div>
+
         <div class="col-sm-6">
-          <label class="form-label" for="password">Password</label>
-          <input type="password" class="form-control <?= isset($errors['password']) ? 'is-invalid' : '' ?>" id="password" name="password" minlength="8" autocomplete="new-password" required>
-          <div class="invalid-feedback"><?= e($errors['password'] ?? '') ?></div>
-          <div class="form-text">At least 8 characters.</div>
+            <label class="form-label" for="password">Password</label>
+            <div class="input-group has-validation">
+                <input type="password"
+                    class="form-control <?= isset($errors['password']) ? 'is-invalid' : '' ?>"
+                    id="password" name="password" minlength="8"
+                    autocomplete="new-password" required>
+                <button type="button" class="btn btn-outline-secondary password-toggle"
+                        data-target="password" aria-label="Show password"
+                        aria-controls="password">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+                <div class="invalid-feedback"><?= e($errors['password'] ?? '') ?></div>
+            </div>
+            <div class="form-text">At least 8 characters.</div>
         </div>
+
         <div class="col-sm-6">
-          <label class="form-label" for="confirm_password">Confirm password</label>
-          <input type="password" class="form-control <?= isset($errors['confirm_password']) ? 'is-invalid' : '' ?>" id="confirm_password" name="confirm_password" autocomplete="new-password" required>
-          <div class="invalid-feedback"><?= e($errors['confirm_password'] ?? '') ?></div>
+        <label class="form-label" for="confirm_password">Confirm password</label>
+        <div class="input-group has-validation">
+            <input type="password"
+                class="form-control <?= isset($errors['confirm_password']) ? 'is-invalid' : '' ?>"
+                id="confirm_password" name="confirm_password"
+                autocomplete="new-password" required>
+            <button type="button" class="btn btn-outline-secondary password-toggle"
+                    data-target="confirm_password" aria-label="Show confirmation password"
+                    aria-controls="confirm_password">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+            <div class="invalid-feedback"><?= e($errors['confirm_password'] ?? '') ?></div>
+        </div>
         </div>
       </div>
       <button class="btn btn-primary auth-submit mt-4" type="submit">Create account</button>
@@ -218,4 +240,27 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
 </main>
+
+<script>
+  // Toggle password visibility without changing its value.
+  document.querySelectorAll('.password-toggle').forEach(button => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.dataset.target);
+      const icon = button.querySelector('i');
+      const show = input.type === 'password';
+
+      input.type = show ? 'text' : 'password';
+
+      icon.classList.toggle('bi-eye', !show);
+      icon.classList.toggle('bi-eye-slash', show);
+
+      const field = input.id === 'confirm_password'
+        ? 'confirmation password'
+        : 'password';
+
+      button.setAttribute('aria-label',
+        (show ? 'Hide ' : 'Show ') + field);
+    });
+  });
+</script>
 <?php require __DIR__ . '/includes/footer.php'; ?>
